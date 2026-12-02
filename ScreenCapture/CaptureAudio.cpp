@@ -4,7 +4,7 @@
 
 namespace
 {
-	CaptureDataAudio GetAudioData()
+	CaptureDataAudio GetAudioData(LONGLONG previousAudioCaptureTime)
 	{
 		CaptureDataAudio dataAudio{};
 		try
@@ -18,6 +18,7 @@ namespace
 			hResult = vMediaFoundationInstance.iAudioClientCapture->GetBuffer(&mediaBuffer, &mediaFramesRead, &mediaFlags, &devicePosition, &qpcPosition);
 			if (FAILED(hResult))
 			{
+				//AVDebugWriteLine("Failed to get audio buffer.");
 				return dataAudio;
 			}
 
@@ -25,6 +26,26 @@ namespace
 			hResult = vMediaFoundationInstance.iAudioClientCapture->ReleaseBuffer(mediaFramesRead);
 			if (FAILED(hResult))
 			{
+				//AVDebugWriteLine("Failed to release audio buffer.");
+				return dataAudio;
+			}
+
+			//Check if audio frames are read
+			if (mediaFramesRead == 0)
+			{
+				//AVDebugWriteLine("No audio frames read, no rendering needed.");
+				return dataAudio;
+			}
+
+			//Set audio capture time
+			dataAudio.AudioCaptureTime = qpcPosition;
+
+			//Check duplicate audio capture time
+			if (previousAudioCaptureTime > 0 && dataAudio.AudioCaptureTime <= previousAudioCaptureTime)
+			{
+				//AVDebugWriteLine("Audio capture duplicate, no rendering needed.");
+				dataAudio.Status = CaptureStatus::Success;
+				dataAudio.Duplicate = true;
 				return dataAudio;
 			}
 
@@ -49,51 +70,43 @@ namespace
 				dataAudio.TimestampError = true;
 			}
 
-			//Calculate target frames read
-			UINT32 mediaFramesTarget = vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nSamplesPerSec / 100;
-
 			//Check media frames read
-			if (mediaFramesRead >= mediaFramesTarget)
+			if (mediaFramesRead > 0)
 			{
-				//Calculate media size
-				UINT audioBytesSize = mediaFramesRead * vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nBlockAlign;
+				//Calculate audio duration
+				dataAudio.AudioDuration = (mediaFramesRead * vReferenceTimeToSeconds) / vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nSamplesPerSec;
+
+				//Calculate audio size
+				dataAudio.AudioBytesSize = mediaFramesRead * vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nBlockAlign;
 
 				//Resize bytes array
-				dataAudio.AudioBytes.resize(audioBytesSize);
+				dataAudio.AudioBytes.resize(dataAudio.AudioBytesSize);
 
-				//Copy buffer to bytes cache
-				memcpy(dataAudio.AudioBytes.data(), mediaBuffer, audioBytesSize);
+				//Check if audio is silent
+				if (dataAudio.Silent)
+				{
+					//Fill bytes with silence
+					memset(dataAudio.AudioBytes.data(), 0, dataAudio.AudioBytesSize);
+				}
+				else
+				{
+					//Copy buffer to bytes
+					memcpy(dataAudio.AudioBytes.data(), mediaBuffer, dataAudio.AudioBytesSize);
+				}
 
-				//Return result
-				//AVDebugWriteLine("Writing read audio bytes: " << mediaFramesRead << "/" << devicePosition << "/" << qpcPosition << "/" << mediaFlags);
-				return dataAudio;
+				//Update capture status
+				dataAudio.Status = CaptureStatus::Success;
 			}
-			else if (dataAudio.Silent)
-			{
-				//Calculate media size
-				UINT audioBytesSize = mediaFramesRead * vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nBlockAlign;
 
-				//Resize bytes array
-				dataAudio.AudioBytes.resize(audioBytesSize);
-
-				//Fill bytes cache with silence
-				memset(dataAudio.AudioBytes.data(), 0, audioBytesSize);
-
-				//Return result
-				//AVDebugWriteLine("Writing silenced audio bytes: " << mediaFramesRead << "/" << devicePosition << "/" << qpcPosition << "/" << mediaFlags);
-				return dataAudio;
-			}
-			else
-			{
-				//Return result
-				//AVDebugWriteLine("No audio bytes read.");
-				return dataAudio;
-			}
+			//Return result
+			//AVDebugWriteLine("Capture audio details: " << dataAudio.AudioCaptureTime << "/" << dataAudio.AudioDuration << "/" << dataAudio.AudioBytesSize << "/" << dataAudio.Duplicate << "/" << dataAudio.Silent << "/" << dataAudio.DataDiscontinuity << "/" << dataAudio.TimestampError);
+			return dataAudio;
 		}
 		catch (...)
 		{
 			//Return result
 			AVDebugWriteLine("GetAudioData failed.");
+			dataAudio.Status = CaptureStatus::Failed;
 			return dataAudio;
 		}
 	}

@@ -109,8 +109,6 @@ namespace
 			vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nAvgBytesPerSec = vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nSamplesPerSec * vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nBlockAlign;
 			vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.cbSize = sizeof(WAVEFORMATEXTENSIBLE) - sizeof(WAVEFORMATEX);
 			vMediaFoundationInstance.iAudioWaveFormatExCapture.Samples.wValidBitsPerSample = vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.wBitsPerSample;
-			vMediaFoundationInstance.iAudioWaveFormatExCapture.Samples.wSamplesPerBlock = vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.wBitsPerSample;
-			vMediaFoundationInstance.iAudioWaveFormatExCapture.Samples.wReserved = vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.wBitsPerSample;
 
 			//Initialize default audio device
 			UINT initPeriodicity = 0;

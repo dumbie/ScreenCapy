@@ -57,8 +57,8 @@ namespace
 			}
 
 			//Create IMF media sink
-			//Note: Using Fragmented MP4 container prevents corruption when capture is stopped before finalizing.
-			hResult = MFCreateFMPEG4MediaSink(vMediaFoundationInstance.imfByteStream, NULL, NULL, &vMediaFoundationInstance.imfMediaSink);
+			//Note: Using Fragmented MP4 container prevents corruption when capture is stopped before finalizing, but may cause audio desync.
+			hResult = MFCreateMPEG4MediaSink(vMediaFoundationInstance.imfByteStream, NULL, NULL, &vMediaFoundationInstance.imfMediaSink);
 			if (FAILED(hResult))
 			{
 				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media sink") };
@@ -73,14 +73,17 @@ namespace
 			}
 
 			//Set IMF attributes
+			//imfAttributes->SetUINT32(MF_LOW_LATENCY, 1);
 			imfAttributes->SetUINT32(MF_READWRITE_D3D_OPTIONAL, 0);
 			imfAttributes->SetUINT32(MF_READWRITE_DISABLE_CONVERTERS, 0);
 			imfAttributes->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS, 1);
 			//imfAttributes->SetUINT32(MF_READWRITE_USE_ONLY_HARDWARE_TRANSFORMS, 1);
 			imfAttributes->SetUINT32(MF_SINK_WRITER_DISABLE_THROTTLING, 1);
+			//imfAttributes->SetUINT32(MF_MPEG4SINK_MOOV_BEFORE_MDAT, 1);
+			//imfAttributes->SetUINT64(MF_MPEG4SINK_MIN_FRAGMENT_DURATION, vReferenceTimeToSeconds);
 			imfAttributes->SetUnknown(MF_SINK_WRITER_D3D_MANAGER, vMediaFoundationInstance.imfDXGIDeviceManager);
 			imfAttributes->SetUnknown(MF_SOURCE_READER_D3D_MANAGER, vMediaFoundationInstance.imfDXGIDeviceManager);
-			imfAttributes->SetGUID(MF_TRANSCODE_CONTAINERTYPE, MFTranscodeContainerType_FMPEG4);
+			imfAttributes->SetGUID(MF_TRANSCODE_CONTAINERTYPE, MFTranscodeContainerType_MPEG4);
 
 			//Create IMF sink writer
 			CComPtr<IMFSinkWriter> imfSinkWriter;

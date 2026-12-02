@@ -4,7 +4,7 @@
 
 namespace
 {
-	std::vector<BYTE> Texture2DConvertToScreenBytes(CComPtr<ID3D11Texture2D>& textureTarget, BOOL textureFlip)
+	std::vector<BYTE> Texture2DConvertToScreenBytes(CComPtr<ID3D11Texture2D>& textureTarget)
 	{
 		try
 		{
@@ -21,25 +21,12 @@ namespace
 
 			//Write image byte array
 			BYTE* sourceBuffer = (BYTE*)iD3DMappedSubResource.pData;
-			if (textureFlip)
+			BYTE* bitmapBuffer = bitmapBytes.data();
+			for (UINT i = 0; i < vCaptureDetails.MediaRowCount; i++)
 			{
-				BYTE* bitmapBuffer = bitmapBytes.data() + vCaptureDetails.MediaTotalByteSize - vCaptureDetails.MediaRowByteSize;
-				for (UINT i = 0; i < vCaptureDetails.MediaRowCount; i++)
-				{
-					memcpy(bitmapBuffer, sourceBuffer, vCaptureDetails.MediaRowByteSize);
-					sourceBuffer += iD3DMappedSubResource.RowPitch;
-					bitmapBuffer -= vCaptureDetails.MediaRowByteSize;
-				}
-			}
-			else
-			{
-				BYTE* bitmapBuffer = bitmapBytes.data();
-				for (UINT i = 0; i < vCaptureDetails.MediaRowCount; i++)
-				{
-					memcpy(bitmapBuffer, sourceBuffer, vCaptureDetails.MediaRowByteSize);
-					sourceBuffer += iD3DMappedSubResource.RowPitch;
-					bitmapBuffer += vCaptureDetails.MediaRowByteSize;
-				}
+				memcpy(bitmapBuffer, sourceBuffer, vCaptureDetails.MediaRowByteSize);
+				sourceBuffer += iD3DMappedSubResource.RowPitch;
+				bitmapBuffer += vCaptureDetails.MediaRowByteSize;
 			}
 
 			//Unmap texture from subresource

@@ -28,9 +28,9 @@ namespace
 	CaptureDetails vCaptureDetails;
 
 	//Timings
-	UINT vReferenceTimeToSeconds = 10000000;
-	UINT vReferenceTimeToMilliseconds = 10000;
-	UINT vReferenceTimeToMicroseconds = 1000;
+	LONGLONG vReferenceTimeToSeconds = 10000000;
+	LONGLONG vReferenceTimeToMilliseconds = 10000;
+	LONGLONG vReferenceTimeToMicroseconds = 10;
 
 	//Arrays
 	FLOAT ColorRgbaBlack[] = { 0.0f, 0.0f, 0.0f, 0.0f };

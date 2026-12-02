@@ -26,12 +26,19 @@ namespace
 			//Stop media capture loop
 			MediaFoundationLoopStop();
 
-			//Flush media capture
-			hResult = vMediaFoundationInstance.imfSinkWriter->Flush(MF_SINK_WRITER_ALL_STREAMS);
-			if (FAILED(hResult))
-			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed flushing media capture") };
-			}
+			////Flush media capture
+			//hResult = vMediaFoundationInstance.imfSinkWriter->Flush(MF_SINK_WRITER_ALL_STREAMS);
+			//if (FAILED(hResult))
+			//{
+			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed flushing media capture") };
+			//}
+
+			////Notify end of segment media capture
+			//hResult = vMediaFoundationInstance.imfSinkWriter->NotifyEndOfSegment(MF_SINK_WRITER_ALL_STREAMS);
+			//if (FAILED(hResult))
+			//{
+			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed notifying end of segment media capture") };
+			//}
 
 			//Finalize media capture
 			hResult = vMediaFoundationInstance.imfSinkWriter->Finalize();

@@ -74,7 +74,6 @@ namespace
 			vCaptureInstance.vInstanceInitializing = false;
 
 			//Bytes
-			vCaptureInstance.vCaptureDataScreenCache.Cached = false;
 			vCaptureInstance.vCaptureDataScreenCache.ScreenBytes.clear();
 
 			AVDebugWriteLine("Reset all Capture instance variables.");

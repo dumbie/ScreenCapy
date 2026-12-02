@@ -74,10 +74,17 @@ namespace
 			vMediaFoundationInstance.vMediaWriteLoopFinishedScreen = false;
 			vMediaFoundationInstance.vMediaWriteLoopFinishedAudio = false;
 
-			//Set media loop start time
+			//Set media loop time frequency
+			LARGE_INTEGER qpcFrequency;
+			QueryPerformanceFrequency(&qpcFrequency);
+			vMediaFoundationInstance.vMediaTimeFrequencyQpc = qpcFrequency.QuadPart;
+
+			//Set media loop time start
 			LARGE_INTEGER qpcTimeCurrent;
 			QueryPerformanceCounter(&qpcTimeCurrent);
-			vMediaFoundationInstance.vMediaTimeStartLoop = qpcTimeCurrent.QuadPart;
+			vMediaFoundationInstance.vMediaTimeStartQpc = qpcTimeCurrent.QuadPart;
+			vMediaFoundationInstance.vMediaTimeStartReferenceTime = QpcToReferenceTime(vMediaFoundationInstance.vMediaTimeStartQpc);
+			AVDebugWriteLine("Media loop times, StartQpc: " << vMediaFoundationInstance.vMediaTimeStartQpc << " StartRefTime: " << vMediaFoundationInstance.vMediaTimeStartReferenceTime << " FrequencyQpc: " << vMediaFoundationInstance.vMediaTimeFrequencyQpc);
 
 			//Loop media write screen
 			std::thread threadLoopWriteScreen(LoopWriteScreen);

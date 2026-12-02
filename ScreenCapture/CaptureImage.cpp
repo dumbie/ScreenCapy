@@ -274,10 +274,10 @@ namespace
 			}
 
 			//Get screen bytes
-			std::vector<BYTE> screenBytes = GetScreenBytes(true, false);
+			CaptureDataScreen captureDataScreen = GetScreenData(0, true);
 
 			//Check screen bytes
-			if (screenBytes.empty())
+			if (captureDataScreen.Status != CaptureStatus::Success)
 			{
 				//Play audio effect
 				PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
@@ -287,7 +287,7 @@ namespace
 			}
 
 			//Save bitmap data to file
-			CaptureResult captureResult = BitmapDataSaveFile(screenBytes.data(), filePath, imageSaveFormat, imageQuality);
+			CaptureResult captureResult = BitmapDataSaveFile(captureDataScreen.ScreenBytes.data(), filePath, imageSaveFormat, imageQuality);
 
 			//Play audio effect
 			if (captureResult.Status == CaptureStatus::Success)

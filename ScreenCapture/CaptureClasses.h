@@ -6,14 +6,15 @@ namespace
 	//Enumerators
 	enum class CaptureStatus
 	{
-		Success = 0,
-		Failed = 1,
-		Busy = 2
+		Unknown = 0,
+		Success = 1,
+		Failed = 2,
+		Busy = 3
 	};
 
 	enum class CaptureTypes
 	{
-		None = 0,
+		Unknown = 0,
 		Failed = 1,
 		Image = 2,
 		Video = 3
@@ -230,10 +231,12 @@ namespace
 		BOOL vMediaWriteLoopAllowed;
 		BOOL vMediaWriteLoopFinishedScreen;
 		BOOL vMediaWriteLoopFinishedAudio;
-		DWORD vImfSinkWriterIndex = 0;
-		DWORD vOutVideoStreamIndex = 0;
-		DWORD vOutAudioStreamIndex = 0;
-		ULONGLONG vMediaTimeStartLoop = 0;
+		DWORD vImfSinkWriterIndex;
+		DWORD vOutVideoStreamIndex;
+		DWORD vOutAudioStreamIndex;
+		LONGLONG vMediaTimeStartQpc;
+		LONGLONG vMediaTimeFrequencyQpc;
+		LONGLONG vMediaTimeStartReferenceTime;
 
 		//Device audio
 		CComPtr<IMMDevice> iDevice;
@@ -254,20 +257,37 @@ namespace
 	struct CaptureDataScreen
 	{
 		//Status
-		BOOL Cached;
+		CaptureStatus Status;
+		std::wstring Message;
+		LONG ResultCode;
+		BOOL Duplicate;
+
+		//Timing
+		LONGLONG ScreenCaptureTime;
+		LONGLONG ScreenDuration;
 
 		//Bytes
+		UINT ScreenBytesSize;
 		std::vector<BYTE> ScreenBytes;
 	};
 
 	struct CaptureDataAudio
 	{
 		//Status
+		CaptureStatus Status;
+		std::wstring Message;
+		LONG ResultCode;
+		BOOL Duplicate;
 		BOOL Silent;
 		BOOL TimestampError;
 		BOOL DataDiscontinuity;
 
+		//Timing
+		LONGLONG AudioCaptureTime;
+		LONGLONG AudioDuration;
+
 		//Bytes
+		UINT AudioBytesSize;
 		std::vector<BYTE> AudioBytes;
 	};
 

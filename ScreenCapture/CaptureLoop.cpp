@@ -8,6 +8,11 @@
 
 namespace
 {
+	LONGLONG QpcToReferenceTime(LONGLONG qpcTime)
+	{
+		return MFllMulDiv(qpcTime, vReferenceTimeToSeconds, vMediaFoundationInstance.vMediaTimeFrequencyQpc, 0);
+	}
+
 	VOID LoopCaptureStatus()
 	{
 		try
@@ -48,35 +53,57 @@ namespace
 	{
 		try
 		{
-			//Calculate media duration time
-			ULONGLONG mediaTimeDuration = vReferenceTimeToSeconds / vMediaSettings.VideoFrameRate;
-			AVDebugWriteLine("Video frame duration: " << mediaTimeDuration);
+			LONGLONG nextScreenTimeStart = 0;
+			LONGLONG previousScreenTimeCapture = 0;
+			LONGLONG defaultScreenTimeDuration = vReferenceTimeToSeconds / vMediaSettings.VideoFrameRate;
+			AVDebugWriteLine("Screen sample duration: " << defaultScreenTimeDuration);
 
 			//Write media in loop while allowed
 			while (vMediaFoundationInstance.vMediaWriteLoopAllowed)
 			{
 				try
 				{
-					//Get media frame start time
+					//Get media sample start time
 					LARGE_INTEGER qpcTimeCurrent;
 					QueryPerformanceCounter(&qpcTimeCurrent);
-					ULONGLONG mediaTimeStart = qpcTimeCurrent.QuadPart - vMediaFoundationInstance.vMediaTimeStartLoop;
+					LONGLONG currentScreenTimeStart = QpcToReferenceTime(qpcTimeCurrent.QuadPart) - vMediaFoundationInstance.vMediaTimeStartReferenceTime;
+					//LONGLONG currentScreenTimeStart = QpcToReferenceTime(dataScreen.ScreenCaptureTime) - vMediaFoundationInstance.vMediaTimeStartReferenceTime;
 
-					//Update screen texture
-					capResult = UpdateScreenTexture();
-					if (capResult.Status == CaptureStatus::Success)
+					//Wait for next media capture time
+					if (currentScreenTimeStart >= nextScreenTimeStart)
 					{
-						//Write media bytes to sink
-						std::thread threadWriteSample(WriteMediaTexture2D, vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, vCaptureDetails.MediaTotalByteSize, false, vMediaFoundationInstance.vOutVideoStreamIndex, mediaTimeStart, mediaTimeDuration);
-						threadWriteSample.detach();
+						//Get screen data
+						CaptureDataScreen dataScreen = GetScreenData(previousScreenTimeCapture, false);
 
-						//Delay screen capture
-						AVHighResDelay(mediaTimeDuration / vReferenceTimeToMilliseconds);
+						//Check screen data
+						if (dataScreen.Status == CaptureStatus::Success && !dataScreen.Duplicate)
+						{
+							//Set media duration time
+							LONGLONG currentScreenTimeDuration = defaultScreenTimeDuration;
+							if (dataScreen.ScreenDuration > 0)
+							{
+								currentScreenTimeDuration = dataScreen.ScreenDuration;
+							}
+
+							//Update capture times
+							nextScreenTimeStart += defaultScreenTimeDuration;
+							previousScreenTimeCapture = dataScreen.ScreenCaptureTime;
+
+							//Write media bytes to sink
+							//AVDebugWriteLine("Screen write details: " << currentScreenTimeStart << " / " << dataScreen.ScreenCaptureTime << " / " << currentScreenTimeDuration << " / " << dataScreen.Duplicate);
+							WriteMediaTexture2D(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, vCaptureDetails.MediaTotalByteSize, false, vMediaFoundationInstance.vOutVideoStreamIndex, currentScreenTimeStart, currentScreenTimeDuration);
+						}
+						else
+						{
+							//Delay screen capture
+							//AVDebugWriteLine("Screen write delayed, waiting for next capture time.");
+							AVHighResDelay(0.1F);
+						}
 					}
 					else
 					{
 						//Delay screen capture
-						//AVDebugWriteLine("Empty screen capture, delaying capture.");
+						//AVDebugWriteLine("Empty or duplicate screen capture, delaying write.");
 						AVHighResDelay(0.1F);
 					}
 				}
@@ -93,34 +120,38 @@ namespace
 	{
 		try
 		{
-			//Calculate media duration time
-			ULONGLONG mediaTimeDuration = vReferenceTimeToSeconds / vMediaSettings.AudioSampleRate;
-			AVDebugWriteLine("Audio frame duration: " << mediaTimeDuration);
+			LONGLONG previousAudioTimeCapture = 0;
+			LONGLONG defaultAudioTimeDuration = ((vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nSamplesPerSec / 100) * vReferenceTimeToSeconds) / vMediaFoundationInstance.iAudioWaveFormatExCapture.Format.nSamplesPerSec;
+			AVDebugWriteLine("Audio sample duration: " << defaultAudioTimeDuration);
 
 			//Write media in loop while allowed
 			while (vMediaFoundationInstance.vMediaWriteLoopAllowed)
 			{
 				try
 				{
-					//Get media frame start time
-					LARGE_INTEGER qpcTimeCurrent;
-					QueryPerformanceCounter(&qpcTimeCurrent);
-					ULONGLONG mediaTimeStart = qpcTimeCurrent.QuadPart - vMediaFoundationInstance.vMediaTimeStartLoop;
-
 					//Get audio data
-					CaptureDataAudio dataAudio = GetAudioData();
+					CaptureDataAudio dataAudio = GetAudioData(previousAudioTimeCapture);
 
-					//Check audio bytes
-					if (!dataAudio.AudioBytes.empty())
+					//Check audio data
+					if (dataAudio.Status == CaptureStatus::Success && !dataAudio.Duplicate)
 					{
+						//Get media sample start time
+						LARGE_INTEGER qpcTimeCurrent;
+						QueryPerformanceCounter(&qpcTimeCurrent);
+						LONGLONG mediaTimeStart = QpcToReferenceTime(qpcTimeCurrent.QuadPart) - vMediaFoundationInstance.vMediaTimeStartReferenceTime;
+						//LONGLONG mediaTimeStart = QpcToReferenceTime(dataAudio.AudioCaptureTime) - vMediaFoundationInstance.vMediaTimeStartReferenceTime;
+
+						//Update capture times
+						previousAudioTimeCapture = dataAudio.AudioCaptureTime;
+
 						//Write media bytes to sink
-						std::thread threadWriteSample(WriteMediaDataBytes, dataAudio.AudioBytes, true, dataAudio.DataDiscontinuity || dataAudio.TimestampError, vMediaFoundationInstance.vOutAudioStreamIndex, mediaTimeStart, mediaTimeDuration);
-						threadWriteSample.detach();
+						//AVDebugWriteLine("Audio write details: " << mediaTimeStart << " / " << dataAudio.AudioCaptureTime << " / " << dataAudio.AudioDuration << " / " << dataAudio.Silent << " / " << dataAudio.DataDiscontinuity << " / " << dataAudio.TimestampError << " / " << dataAudio.Duplicate);
+						WriteMediaDataBytes(dataAudio.AudioBytes, true, dataAudio.DataDiscontinuity || dataAudio.TimestampError, vMediaFoundationInstance.vOutAudioStreamIndex, mediaTimeStart, dataAudio.AudioDuration);
 					}
 					else
 					{
 						//Delay audio capture
-						//AVDebugWriteLine("Empty media audio, delaying capture.");
+						//AVDebugWriteLine("Empty or duplicate audio capture, delaying write.");
 						AVHighResDelay(0.1F);
 					}
 				}

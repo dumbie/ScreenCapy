@@ -74,8 +74,7 @@ namespace
 				vCaptureInstance.vCaptureDataScreenCache.ScreenBytes.clear();
 
 				//Update screen bytes cache
-				vCaptureInstance.vCaptureDataScreenCache.Cached = true;
-				vCaptureInstance.vCaptureDataScreenCache.ScreenBytes = GetScreenBytes(true, false);
+				vCaptureInstance.vCaptureDataScreenCache = GetScreenData(0, true);
 
 				//Return screen bytes
 				return vCaptureInstance.vCaptureDataScreenCache.ScreenBytes.data();

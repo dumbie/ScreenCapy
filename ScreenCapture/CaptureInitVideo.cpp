@@ -10,14 +10,6 @@ namespace
 	{
 		try
 		{
-			//Check monitor refresh rate
-			UINT targetVideoFrameRate = vMediaSettings.VideoFrameRate;
-			if (targetVideoFrameRate > vCaptureDetails.OriginalRefreshRate)
-			{
-				targetVideoFrameRate = vCaptureDetails.OriginalRefreshRate;
-				AVDebugWriteLine("Monitor refresh rate lower, changed video fps to: " << targetVideoFrameRate);
-			}
-
 			//Check monitor nominal range
 			MFNominalRange targetVideoNominalRange = MFNominalRange_Unknown;
 			if (GetMonitorIsLimitedColorRange())
@@ -77,7 +69,7 @@ namespace
 			imfMediaTypeVideoOutput->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
 			imfMediaTypeVideoOutput->SetUINT32(MF_MT_VIDEO_NOMINAL_RANGE, targetVideoNominalRange);
 			MFSetAttributeSize(imfMediaTypeVideoOutput, MF_MT_FRAME_SIZE, vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight);
-			MFSetAttributeRatio(imfMediaTypeVideoOutput, MF_MT_FRAME_RATE, targetVideoFrameRate, 1);
+			MFSetAttributeRatio(imfMediaTypeVideoOutput, MF_MT_FRAME_RATE, vMediaSettings.VideoFrameRate, 1);
 			MFSetAttributeRatio(imfMediaTypeVideoOutput, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
 
 			//Check used video format
@@ -149,13 +141,6 @@ namespace
 	{
 		try
 		{
-			//Check monitor refresh rate
-			UINT targetVideoFrameRate = vMediaSettings.VideoFrameRate;
-			if (targetVideoFrameRate > vCaptureDetails.OriginalRefreshRate)
-			{
-				targetVideoFrameRate = vCaptureDetails.OriginalRefreshRate;
-			}
-
 			//Create video encoding parameters
 			CComPtr<IMFAttributes> imfAttributesEncoding;
 			MFCreateAttributes(&imfAttributesEncoding, 0);
@@ -179,7 +164,7 @@ namespace
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonQualityVsSpeed, 100);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonLowLatency, 1);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonRealTime, 1);
-			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVGOPSize, targetVideoFrameRate * 2);
+			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVGOPSize, vMediaSettings.VideoFrameRate * 2);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVDefaultBPictureCount, 0);
 
 			//Create video media type
@@ -194,7 +179,7 @@ namespace
 			imfMediaTypeVideoInput->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
 			imfMediaTypeVideoInput->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1);
 			MFSetAttributeSize(imfMediaTypeVideoInput, MF_MT_FRAME_SIZE, vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight);
-			MFSetAttributeRatio(imfMediaTypeVideoInput, MF_MT_FRAME_RATE, targetVideoFrameRate, 1);
+			MFSetAttributeRatio(imfMediaTypeVideoInput, MF_MT_FRAME_RATE, vMediaSettings.VideoFrameRate, 1);
 			MFSetAttributeRatio(imfMediaTypeVideoInput, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
 			if (vDirectXInstance.TextureFormatOutput == DXGI_FORMAT_NV12)
 			{

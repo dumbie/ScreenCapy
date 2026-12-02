@@ -7,8 +7,9 @@
 
 namespace
 {
-	CaptureResult UpdateScreenTexture()
+	CaptureDataScreen GetScreenData(LONGLONG previousScreenCaptureTime, BOOL includeBytes)
 	{
+		CaptureDataScreen dataScreen{};
 		AVFinally(
 			{
 				//Release resources
@@ -22,7 +23,27 @@ namespace
 			//Check if screen capture failed
 			if (frame == NULL)
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Frame is empty skipping convert") };
+				dataScreen.Status = CaptureStatus::Failed;
+				dataScreen.Message = L"Frame is empty skipping convert";
+				return dataScreen;
+			}
+
+			//Set screen capture time
+			dataScreen.ScreenCaptureTime = frame.SystemRelativeTime().count();
+
+			//Set screen capture duration
+			if (previousScreenCaptureTime > 0)
+			{
+				dataScreen.ScreenDuration = dataScreen.ScreenCaptureTime - previousScreenCaptureTime;
+			}
+
+			//Check duplicate screen capture time
+			if (previousScreenCaptureTime > 0 && dataScreen.ScreenCaptureTime <= previousScreenCaptureTime)
+			{
+				//AVDebugWriteLine("Screen capture duplicate, no rendering needed.");
+				dataScreen.Status = CaptureStatus::Success;
+				dataScreen.Duplicate = true;
+				return dataScreen;
 			}
 
 			//Convert frame capture to texture
@@ -30,66 +51,51 @@ namespace
 			hResult = access->GetInterface(winrt::guid_of<ID3D11Texture2D>(), (void**)&vDirectXInstance.iD3D11Texture2D0ScreenCapture);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed converting frame capture to texture") };
+				dataScreen.Status = CaptureStatus::Failed;
+				dataScreen.ResultCode = hResult;
+				dataScreen.Message = L"Failed converting frame capture to texture";
+				return dataScreen;
 			}
 
 			//Draw screen capture texture
 			capResult = RenderDrawTexture2D(vDirectXInstance.iD3D11Texture2D0ScreenCapture, VertexVerticesCountScreen);
 			if (capResult.Status != CaptureStatus::Success)
 			{
-				return capResult;
+				dataScreen.Status = capResult.Status;
+				dataScreen.ResultCode = capResult.ResultCode;
+				dataScreen.Message = capResult.Message;
+				return dataScreen;
 			}
 
-			//Return result
-			return { .Status = CaptureStatus::Success };
-		}
-		catch (...)
-		{
-			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"UpdateScreenTexture failed") };
-		}
-	}
-
-	std::vector<BYTE> GetScreenBytes(BOOL updateScreenTexture, BOOL flipScreen)
-	{
-		AVFinally(
+			//Convert frame capture to bytes
+			if (includeBytes)
 			{
-				//Release resources
-				DirectXResetVariablesLoop();
-			});
-		try
-		{
-			//Check if initialized
-			if (!vCaptureInstance.vInstanceInitialized)
-			{
-				return {};
-			}
-
-			//Update screen texture
-			if (updateScreenTexture)
-			{
-				capResult = UpdateScreenTexture();
+				//Convert to cpu read texture
+				capResult = Texture2DConvertToCpuRead(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1);
 				if (capResult.Status != CaptureStatus::Success)
 				{
-					return {};
+					dataScreen.Status = capResult.Status;
+					dataScreen.ResultCode = capResult.ResultCode;
+					dataScreen.Message = capResult.Message;
+					return dataScreen;
 				}
+
+				//Convert texture to screen bytes
+				dataScreen.ScreenBytesSize = vCaptureDetails.MediaTotalByteSize;
+				dataScreen.ScreenBytes = Texture2DConvertToScreenBytes(vDirectXInstance.iD3D11Texture2D0CpuRead);
 			}
 
-			//Convert to cpu read texture
-			capResult = Texture2DConvertToCpuRead(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1);
-			if (capResult.Status != CaptureStatus::Success)
-			{
-				return {};
-			}
-
-			//Convert texture to screen bytes
-			return Texture2DConvertToScreenBytes(vDirectXInstance.iD3D11Texture2D0CpuRead, flipScreen);
+			//Return result
+			dataScreen.Status = CaptureStatus::Success;
+			//AVDebugWriteLine("Capture screen details: " << dataScreen.ScreenCaptureTime << "/" << dataScreen.ScreenDuration << "/" << dataScreen.ScreenBytesSize << "/" << dataScreen.Duplicate);
+			return dataScreen;
 		}
 		catch (...)
 		{
 			//Return result
-			AVDebugWriteLine("GetScreenBytes failed.");
-			return {};
+			AVDebugWriteLine("GetScreenData failed.");
+			dataScreen.Status = CaptureStatus::Failed;
+			return dataScreen;
 		}
 	}
 }
