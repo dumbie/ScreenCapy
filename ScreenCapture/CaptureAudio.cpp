@@ -105,7 +105,7 @@ namespace
 		catch (...)
 		{
 			//Return result
-			AVDebugWriteLine("GetAudioData failed.");
+			AVDebugWriteLine("GetAudioData failed (Exception)");
 			dataAudio.Status = CaptureStatus::Failed;
 			return dataAudio;
 		}

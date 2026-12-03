@@ -60,19 +60,19 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescCpuRead, NULL, &vDirectXInstance.iD3D11Texture2D0CpuRead);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D CpuRead failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D CpuRead failed");
 			}
 
 			//Copy target to cpu texture
 			vDirectXInstance.iD3D11DeviceContext4->CopySubresourceRegion(vDirectXInstance.iD3D11Texture2D0CpuRead, 0, 0, 0, 0, textureTarget, 0, NULL);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Texture2DConvertToCpuRead failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"Texture2DConvertToCpuRead failed (Exception)");
 		}
 	}
 }

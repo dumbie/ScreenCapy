@@ -15,7 +15,7 @@ namespace
 			//Check capture status
 			if (vMediaFoundationInstance.vMediaCapturing)
 			{
-				return { .Status = CaptureStatus::Busy, .Message = SysAllocString(L"Video is already capturing") };
+				return CaptureResult(CaptureStatus::Busy, 0, L"Video is already capturing");
 			}
 
 			//Update capture status
@@ -66,7 +66,7 @@ namespace
 				PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 				//Return result
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed to begin writing media") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed to begin writing media");
 			}
 
 			//Update media loop status
@@ -95,7 +95,7 @@ namespace
 			threadLoopWriteAudio.detach();
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
@@ -106,7 +106,7 @@ namespace
 			PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"CaptureVideoStartCode failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureVideoStartCode failed (Exception)");
 		}
 	}
 }

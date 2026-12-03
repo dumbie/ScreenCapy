@@ -11,7 +11,7 @@ namespace
 			//Check settings
 			if (!vCaptureSettings.SoundEffect)
 			{
-				return { .Status = CaptureStatus::Success };
+				return CaptureResult(CaptureStatus::Success, 0, L"");
 			}
 
 			//Set resources
@@ -24,7 +24,7 @@ namespace
 			hResult = CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_ALL, IID_IGraphBuilder, (LPVOID*)&iGraphBuilder);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Initializing audio file failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Initializing audio file failed");
 			}
 
 			//Convert variables
@@ -36,20 +36,20 @@ namespace
 			hResult = iGraphBuilder->RenderFile(audioFile, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Rendering audio file failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Rendering audio file failed");
 			}
 
 			//Play audio file
 			hResult = iMediaControl->Run();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Running audio file failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Playing audio file failed");
 			}
 
 			//Get audio duration
 			LONGLONG audioDuration;
 			iMediaSeeking->GetDuration(&audioDuration);
-			LONGLONG audioDurationMs = audioDuration / 10000;
+			LONGLONG audioDurationMs = audioDuration / vReferenceTimeToMilliseconds;
 			if (audioDurationMs < 2500)
 			{
 				audioDurationMs = 2500;
@@ -60,12 +60,12 @@ namespace
 			iMediaEvent->WaitForCompletion(audioDurationMs, &eventCode);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"PlayAudio failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"PlayAudio failed (Exception)");
 		}
 	}
 }

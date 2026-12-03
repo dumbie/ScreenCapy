@@ -192,12 +192,12 @@ namespace
 			//Return result
 			AVDebugWriteLine("Screen capture media dimensions, Width: " << vCaptureDetails.MediaWidth << " Height: " << vCaptureDetails.MediaHeight);
 			AVDebugWriteLine("Screen capture media bytes, PixelByteSize: " << vCaptureDetails.MediaPixelByteSize << " RowCount: " << vCaptureDetails.MediaRowCount << " RowByteSize: " << vCaptureDetails.MediaRowByteSize << " TotalByteSize: " << vCaptureDetails.MediaTotalByteSize);
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetCaptureDetails failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetCaptureDetails failed (Exception)");
 		}
 	}
 };

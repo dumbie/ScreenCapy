@@ -34,7 +34,7 @@ namespace
 		}
 		catch (...)
 		{
-			AVDebugWriteLine("CodecCheckVideoEncoder failed.");
+			AVDebugWriteLine("CodecCheckVideoEncoder failed (Exception)");
 			return false;
 		}
 	}

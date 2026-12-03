@@ -93,7 +93,7 @@ namespace
 		catch (...)
 		{
 			//Return result
-			AVDebugWriteLine("GetScreenData failed.");
+			AVDebugWriteLine("GetScreenData failed (Exception)");
 			dataScreen.Status = CaptureStatus::Failed;
 			return dataScreen;
 		}

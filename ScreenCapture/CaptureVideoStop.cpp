@@ -30,28 +30,28 @@ namespace
 			//hResult = vMediaFoundationInstance.imfSinkWriter->Flush(MF_SINK_WRITER_ALL_STREAMS);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed flushing media capture") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"Failed flushing media capture");
 			//}
 
 			////Notify end of segment media capture
 			//hResult = vMediaFoundationInstance.imfSinkWriter->NotifyEndOfSegment(MF_SINK_WRITER_ALL_STREAMS);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed notifying end of segment media capture") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"Failed notifying end of segment media capture");
 			//}
 
 			//Finalize media capture
 			hResult = vMediaFoundationInstance.imfSinkWriter->Finalize();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed finalizing media capture") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed finalizing media capture");
 			}
 
 			//Stop media foundation
 			hResult = MFShutdown();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed stopping media foundation") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed stopping media foundation");
 			}
 
 			//Play audio effect
@@ -59,12 +59,12 @@ namespace
 
 			//Return result
 			AVDebugWriteLine("Stopped media capture successfully.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Failed stopping media capture") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureVideoStopCode failed (Exception)");
 		}
 	}
 }

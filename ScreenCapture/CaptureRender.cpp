@@ -25,7 +25,7 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateBuffer(&bufferDescription, &subResourceData, &vDirectXInstance.iD3D11BufferVertex0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating vertex buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating vertex buffer");
 			}
 
 			//Set vertex buffer
@@ -35,12 +35,12 @@ namespace
 			vDirectXInstance.iD3D11DeviceContext4->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"RenderUpdateVertex failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"RenderUpdateVertex failed (Exception)");
 		}
 	}
 
@@ -54,19 +54,19 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateShaderResourceView(textureTarget, NULL, &vDirectXInstance.iD3D11ShaderResourceView0PassCapture1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating shader resource view") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating shader resource view");
 				}
 
 				hResult = vDirectXInstance.iD3D11Device5->CreateShaderResourceView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture1, NULL, &vDirectXInstance.iD3D11ShaderResourceView0PassCapture2);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating shader resource view") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating shader resource view");
 				}
 
 				hResult = vDirectXInstance.iD3D11Device5->CreateShaderResourceView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture2, NULL, &vDirectXInstance.iD3D11ShaderResourceView0PassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating shader resource view") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating shader resource view");
 				}
 
 				AVDebugWriteLine("Created shader resource views.");
@@ -162,12 +162,12 @@ namespace
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"RenderDrawTexture2D failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"RenderDrawTexture2D failed (Exception)");
 		}
 	}
 }

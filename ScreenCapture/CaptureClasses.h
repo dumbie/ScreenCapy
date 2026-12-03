@@ -312,6 +312,23 @@ namespace
 		LONG ResultCode;
 
 		//Message
-		BSTR Message;
+		wchar_t Message[1024]{};
+
+		//Functions
+		CaptureResult() = default;
+		CaptureResult(CaptureStatus setStatus, LONG setResultCode, std::wstring setMessage)
+		{
+			//Set capture status
+			Status = setStatus;
+
+			//Set result code
+			ResultCode = setResultCode;
+
+			//Copy wstring to char array
+			if (setMessage.length() > 0)
+			{
+				wcsncpy_s(Message, 1024, setMessage.c_str(), _TRUNCATE);
+			}
+		}
 	};
 };

@@ -11,7 +11,7 @@ namespace
 			//Check media texture
 			if (mediaTexture == NULL)
 			{
-				return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Media texture is null") };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Media texture is null");
 			}
 
 			//Create media buffer
@@ -19,7 +19,7 @@ namespace
 			hResult = MFCreateDXGISurfaceBuffer(__uuidof(ID3D11Texture2D), mediaTexture, 0, false, &imfMediaBuffer);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media buffer");
 			}
 
 			//Set media buffer length
@@ -37,7 +37,7 @@ namespace
 			}
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting media buffer length") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting media buffer length");
 			}
 
 			//Create media sample
@@ -45,7 +45,7 @@ namespace
 			hResult = MFCreateSample(&imfMediaSample);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media sample") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media sample");
 			}
 
 			//Set media sample discontinuity
@@ -58,40 +58,40 @@ namespace
 			hResult = imfMediaSample->AddBuffer(imfMediaBuffer);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed adding media sample buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed adding media sample buffer");
 			}
 
 			//Set media start time
 			hResult = imfMediaSample->SetSampleTime(mediaTimeStart);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting media start time") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting media start time");
 			}
 
 			//Set media duration time
 			hResult = imfMediaSample->SetSampleDuration(mediaTimeDuration);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting sample duration") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting sample duration");
 			}
 
 			//Write media to sample
 			hResult = vMediaFoundationInstance.imfSinkWriter->WriteSample(mediaIndex, imfMediaSample);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed writing media sample") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed writing media sample");
 			}
 
 			//Console debug output
 			//AVDebugWriteLine("Written media texture sample: " << (mediaTimeStart / vReferenceTimeToSeconds) << "s/" << mediaTimeStart << " duration: " << mediaTimeDuration << " index: " << mediaIndex);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"WriteMediaTexture2D failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"WriteMediaTexture2D failed (Exception)");
 		}
 	}
 
@@ -102,7 +102,7 @@ namespace
 			//Check media bytes
 			if (mediaBytes.empty())
 			{
-				return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Media bytes are null") };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Media bytes are empty");
 			}
 
 			//Create media buffer
@@ -110,7 +110,7 @@ namespace
 			hResult = MFCreateMemoryBuffer(mediaBytes.size(), &imfMediaBuffer);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media buffer");
 			}
 
 			//Lock media bytes
@@ -118,7 +118,7 @@ namespace
 			hResult = imfMediaBuffer->Lock(&mediaBufferBytes, NULL, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed locking media buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed locking media buffer");
 			}
 
 			//Set media bytes
@@ -128,14 +128,14 @@ namespace
 			hResult = imfMediaBuffer->Unlock();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed unlocking media buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed unlocking media buffer");
 			}
 
 			//Set media buffer length
 			hResult = imfMediaBuffer->SetCurrentLength(mediaBytes.size());
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting media buffer length") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting media buffer length");
 			}
 
 			//Create media sample
@@ -143,7 +143,7 @@ namespace
 			hResult = MFCreateSample(&imfMediaSample);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media sample") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media sample");
 			}
 
 			//Set media sample discontinuity
@@ -156,28 +156,28 @@ namespace
 			hResult = imfMediaSample->AddBuffer(imfMediaBuffer);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed adding media sample buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed adding media sample buffer");
 			}
 
 			//Set media start time
 			hResult = imfMediaSample->SetSampleTime(mediaTimeStart);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting media start time") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting media start time");
 			}
 
 			//Set media duration time
 			hResult = imfMediaSample->SetSampleDuration(mediaTimeDuration);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting sample duration") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting sample duration");
 			}
 
 			//Write media to sample
 			hResult = vMediaFoundationInstance.imfSinkWriter->WriteSample(mediaIndex, imfMediaSample);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed writing media sample") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed writing media sample");
 			}
 
 			//Console debug output
@@ -190,12 +190,12 @@ namespace
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"WriteMediaDataBytes failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"WriteMediaDataBytes failed (Exception)");
 		}
 	}
 }

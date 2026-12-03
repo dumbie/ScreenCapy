@@ -32,7 +32,7 @@ namespace
 			{
 				if (vCaptureDetails.HDREnabled && !vCaptureDetails.HDRtoSDR)
 				{
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Video format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Video format does not support HDR");
 				}
 				targetVideoFormat = MFVideoFormat_H264;
 				AVDebugWriteLine("Set video output format to H264.");
@@ -51,7 +51,7 @@ namespace
 			//Check if video format is supported
 			if (!CodecCheckVideoEncoder(targetVideoFormat))
 			{
-				return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Video format is not supported") };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Video format is not supported");
 			}
 
 			//Create video media type
@@ -59,7 +59,7 @@ namespace
 			hResult = MFCreateMediaType(&imfMediaTypeVideoOutput);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"MFCreateMediaType video output failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"MFCreateMediaType video output failed");
 			}
 
 			//Set encoding settings
@@ -124,16 +124,16 @@ namespace
 			hResult = vMediaFoundationInstance.imfSinkWriter->AddStream(imfMediaTypeVideoOutput, &vMediaFoundationInstance.vOutVideoStreamIndex);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"AddStream video output failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"AddStream video output failed");
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetVideoMediaTypeOutput failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetVideoMediaTypeOutput failed (Exception)");
 		}
 	}
 
@@ -172,7 +172,7 @@ namespace
 			hResult = MFCreateMediaType(&imfMediaTypeVideoInput);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"MFCreateMediaType video input failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"MFCreateMediaType video input failed");
 			}
 
 			//Set encoding settings
@@ -196,16 +196,16 @@ namespace
 			hResult = vMediaFoundationInstance.imfSinkWriter->SetInputMediaType(vMediaFoundationInstance.vOutVideoStreamIndex, imfMediaTypeVideoInput, imfAttributesEncoding);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"SetInputMediaType video input failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"SetInputMediaType video input failed");
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetVideoMediaTypeInput failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetVideoMediaTypeInput failed (Exception)");
 		}
 	}
 }

@@ -17,24 +17,24 @@ namespace
 			hResult = MFCreateDXGIDeviceManager(&resetToken, &vMediaFoundationInstance.imfDXGIDeviceManager);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating DXGI device manager") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating DXGI device manager");
 			}
 
 			//Reset DXGI device manager
 			hResult = vMediaFoundationInstance.imfDXGIDeviceManager->ResetDevice(vDirectXInstance.iD3D11Device5, resetToken);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed resetting DXGI device manager") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed resetting DXGI device manager");
 			}
 
 			//Return result
 			AVDebugWriteLine("DXGI device manager initialized.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeDxgiDeviceManager failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeDxgiDeviceManager failed (Exception)");
 		}
 	}
 
@@ -46,14 +46,14 @@ namespace
 			hResult = MFStartup(MFSTARTUP_LITE);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed starting media foundation") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed starting media foundation");
 			}
 
 			//Create IMF byte stream
 			hResult = MFCreateFile(MF_ACCESSMODE_WRITE, MF_OPENMODE_DELETE_IF_EXIST, MF_FILEFLAGS_NONE, filePath, &vMediaFoundationInstance.imfByteStream);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media byte stream") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media byte stream");
 			}
 
 			//Create IMF media sink
@@ -61,7 +61,7 @@ namespace
 			hResult = MFCreateMPEG4MediaSink(vMediaFoundationInstance.imfByteStream, NULL, NULL, &vMediaFoundationInstance.imfMediaSink);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media sink") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media sink");
 			}
 
 			//Create IMF attributes
@@ -69,7 +69,7 @@ namespace
 			hResult = MFCreateAttributes(&imfAttributes, 0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating imf attributes") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating imf attributes");
 			}
 
 			//Set IMF attributes
@@ -90,14 +90,14 @@ namespace
 			hResult = MFCreateSinkWriterFromMediaSink(vMediaFoundationInstance.imfMediaSink, imfAttributes, &imfSinkWriter);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating media sink writer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating media sink writer");
 			}
 
 			//Convert variables
 			hResult = imfSinkWriter->QueryInterface(&vMediaFoundationInstance.imfSinkWriter);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed converting media sink writer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed converting media sink writer");
 			}
 
 			//Set video output media type
@@ -144,12 +144,12 @@ namespace
 
 			//Return result
 			AVDebugWriteLine("Media foundation initialized.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeMediaFoundation failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeMediaFoundation failed (Exception)");
 		}
 	}
 }

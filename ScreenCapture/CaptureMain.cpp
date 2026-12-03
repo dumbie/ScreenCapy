@@ -18,7 +18,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed initializing capture (Exception)");
 			}
 		}
 
@@ -39,7 +39,7 @@ namespace
 				//Check if initialized
 				if (!vCaptureInstance.vInstanceInitialized)
 				{
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Capture is not initialized") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Capture is not initialized");
 				}
 
 				//Update capture settings
@@ -50,7 +50,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed updating capture settings (Exception)");
 			}
 		}
 
@@ -62,7 +62,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed resetting capture (Exception)");
 			}
 		}
 
@@ -93,7 +93,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed capturing image (Exception)");
 			}
 		}
 
@@ -105,7 +105,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed starting video capture (Exception)");
 			}
 		}
 
@@ -117,7 +117,7 @@ namespace
 			}
 			catch (...)
 			{
-				return { .Status = CaptureStatus::Failed };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Failed stopping video capture (Exception)");
 			}
 		}
 

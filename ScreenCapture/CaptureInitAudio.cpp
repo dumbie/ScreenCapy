@@ -13,28 +13,28 @@ namespace
 			hResult = CoCreateInstance(__uuidof(MMDeviceEnumerator), NULL, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), (LPVOID*)&deviceEnumerator);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating device enumerator") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating audio device enumerator");
 			}
 
 			//Get default audio device
 			hResult = deviceEnumerator->GetDefaultAudioEndpoint(eRender, eMultimedia, &vMediaFoundationInstance.iDevice);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting default audio device");
 			}
 
 			//Activate default audio device
 			hResult = vMediaFoundationInstance.iDevice->Activate(__uuidof(IAudioClient3), CLSCTX_ALL, NULL, (LPVOID*)&vMediaFoundationInstance.iAudioDeviceRender);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed activating default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed activating default audio device");
 			}
 
 			//Get audio wave format information
 			hResult = vMediaFoundationInstance.iAudioDeviceRender->GetMixFormat((WAVEFORMATEX**)&vMediaFoundationInstance.iAudioWaveFormatExRender);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting audio wave format information") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting audio wave format information");
 			}
 
 			//Initialize default audio device
@@ -44,31 +44,31 @@ namespace
 			hResult = vMediaFoundationInstance.iAudioDeviceRender->Initialize(AUDCLNT_SHAREMODE_SHARED, initFlags, initBufferDuration, initPeriodicity, (WAVEFORMATEX*)vMediaFoundationInstance.iAudioWaveFormatExRender.m_pData, 0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing default audio device");
 			}
 
 			//Get audio device service
 			hResult = vMediaFoundationInstance.iAudioDeviceRender->GetService(IID_PPV_ARGS(&vMediaFoundationInstance.iAudioClientRender));
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting audio device service") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting audio device service");
 			}
 
 			//Start audio device
 			hResult = vMediaFoundationInstance.iAudioDeviceRender->Start();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed starting audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed starting audio device");
 			}
 
 			//Return result
 			AVDebugWriteLine("Audio render device started.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetAudioDeviceRender failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetAudioDeviceRender failed (Exception)");
 		}
 	}
 
@@ -81,21 +81,21 @@ namespace
 			hResult = CoCreateInstance(__uuidof(MMDeviceEnumerator), NULL, CLSCTX_ALL, __uuidof(IMMDeviceEnumerator), (LPVOID*)&deviceEnumerator);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating device enumerator") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating audio device enumerator");
 			}
 
 			//Get default audio device
 			hResult = deviceEnumerator->GetDefaultAudioEndpoint(eRender, eMultimedia, &vMediaFoundationInstance.iDevice);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting default audio device");
 			}
 
 			//Activate default audio device
 			hResult = vMediaFoundationInstance.iDevice->Activate(__uuidof(IAudioClient3), CLSCTX_ALL, NULL, (LPVOID*)&vMediaFoundationInstance.iAudioDeviceCapture);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed activating default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed activating default audio device");
 			}
 
 			//Set audio wave format information
@@ -117,31 +117,31 @@ namespace
 			hResult = vMediaFoundationInstance.iAudioDeviceCapture->Initialize(AUDCLNT_SHAREMODE_SHARED, initFlags, initBufferDuration, initPeriodicity, &vMediaFoundationInstance.iAudioWaveFormatExCapture.Format, 0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing default audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing default audio device");
 			}
 
 			//Get audio device service
 			hResult = vMediaFoundationInstance.iAudioDeviceCapture->GetService(IID_PPV_ARGS(&vMediaFoundationInstance.iAudioClientCapture));
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting audio device service") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting audio device service");
 			}
 
 			//Start audio device
 			hResult = vMediaFoundationInstance.iAudioDeviceCapture->Start();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed starting audio device") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed starting audio device");
 			}
 
 			//Return result
 			AVDebugWriteLine("Audio capture device started.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetAudioDeviceCapture failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetAudioDeviceCapture failed (Exception)");
 		}
 	}
 
@@ -154,7 +154,7 @@ namespace
 			hResult = MFCreateMediaType(&imfMediaTypeAudioOutput);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"MFCreateMediaType audio output failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"MFCreateMediaType audio output failed");
 			}
 
 			//Set encoding settings
@@ -187,16 +187,16 @@ namespace
 			hResult = vMediaFoundationInstance.imfSinkWriter->AddStream(imfMediaTypeAudioOutput, &vMediaFoundationInstance.vOutAudioStreamIndex);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"AddStream audio output failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"AddStream audio output failed");
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetAudioMediaTypeOutput failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetAudioMediaTypeOutput failed (Exception)");
 		}
 	}
 
@@ -209,29 +209,29 @@ namespace
 			hResult = MFCreateMediaType(&imfMediaTypeAudioInput);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"MFCreateMediaType audio input failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"MFCreateMediaType audio input failed");
 			}
 
 			hResult = MFInitMediaTypeFromWaveFormatEx(imfMediaTypeAudioInput, &vMediaFoundationInstance.iAudioWaveFormatExCapture.Format, sizeof(vMediaFoundationInstance.iAudioWaveFormatExCapture));
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"MFInitMediaTypeFromWaveFormatEx audio input failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"MFInitMediaTypeFromWaveFormatEx audio input failed");
 			}
 
 			//Set audio media type
 			hResult = vMediaFoundationInstance.imfSinkWriter->SetInputMediaType(vMediaFoundationInstance.vOutAudioStreamIndex, imfMediaTypeAudioInput, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"SetInputMediaType audio input failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"SetInputMediaType audio input failed");
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetAudioMediaTypeInput failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetAudioMediaTypeInput failed (Exception)");
 		}
 	}
 }

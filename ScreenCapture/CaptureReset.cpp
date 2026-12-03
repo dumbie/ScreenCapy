@@ -24,12 +24,12 @@ namespace
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"MediaFoundationLoopStop failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"MediaFoundationLoopStop failed (Exception)");
 		}
 	}
 
@@ -53,12 +53,12 @@ namespace
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"CaptureStatusLoopStop failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureStatusLoopStop failed (Exception)");
 		}
 	}
 
@@ -79,12 +79,12 @@ namespace
 			AVDebugWriteLine("Reset all Capture instance variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"CaptureInstanceResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureInstanceResetVariablesAll failed (Exception)");
 		}
 	}
 
@@ -106,12 +106,12 @@ namespace
 			AVDebugWriteLine("Reset all Bitmap Image variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"BitmapImageResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"BitmapImageResetVariablesAll failed (Exception)");
 		}
 	}
 
@@ -142,12 +142,12 @@ namespace
 			AVDebugWriteLine("Reset all Media Foundation variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"MediaFoundationResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"MediaFoundationResetVariablesAll failed (Exception)");
 		}
 	}
 
@@ -182,12 +182,12 @@ namespace
 			AVDebugWriteLine("Reset all Windows Graphics Capture variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"WgcResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"WgcResetVariablesAll failed (Exception)");
 		}
 	}
 
@@ -204,12 +204,12 @@ namespace
 			//AVDebugWriteLine("Reset loop DirectX variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"DirectXResetVariablesLoop failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"DirectXResetVariablesLoop failed (Exception)");
 		}
 	}
 
@@ -264,12 +264,12 @@ namespace
 			AVDebugWriteLine("Reset all DirectX variables.");
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"DirectXResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"DirectXResetVariablesAll failed (Exception)");
 		}
 	}
 
@@ -293,12 +293,12 @@ namespace
 			BitmapImageResetVariablesAll();
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"ResetVariablesAll failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"ResetVariablesAll failed (Exception)");
 		}
 	}
 };

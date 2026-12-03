@@ -19,42 +19,42 @@ namespace
 			hResult = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_ALL, IID_IWICImagingFactory, (LPVOID*)&vBitmapImageInstance.iWICImagingFactory);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating wic factory") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating wic factory");
 			}
 
 			//Create wic stream
 			hResult = vBitmapImageInstance.iWICImagingFactory->CreateStream(&vBitmapImageInstance.iWICStream);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating wic stream") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating wic stream");
 			}
 
 			//Initialize wic file
 			hResult = vBitmapImageInstance.iWICStream->InitializeFromFilename(filePath, GENERIC_WRITE);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing wic file") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing wic file");
 			}
 
 			//Create bitmap encoder
 			hResult = vBitmapImageInstance.iWICImagingFactory->CreateEncoder(iWicFormatGuid, NULL, &vBitmapImageInstance.iWICBitmapEncoder);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating bitmap encoder") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating bitmap encoder");
 			}
 
 			//Initialize bitmap encoder
 			hResult = vBitmapImageInstance.iWICBitmapEncoder->Initialize(vBitmapImageInstance.iWICStream, WICBitmapEncoderNoCache);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing bitmap encoder") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing bitmap encoder");
 			}
 
 			//Create bitmap frame
 			hResult = vBitmapImageInstance.iWICBitmapEncoder->CreateNewFrame(&vBitmapImageInstance.iWICBitmapFrameEncode, &vBitmapImageInstance.iPropertyBag2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating bitmap frame") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating bitmap frame");
 			}
 
 			//Write property bag
@@ -74,7 +74,7 @@ namespace
 			hResult = vBitmapImageInstance.iWICBitmapFrameEncode->Initialize(vBitmapImageInstance.iPropertyBag2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing bitmap frame") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing bitmap frame");
 			}
 
 			//Bitmap frame set metadata
@@ -110,7 +110,7 @@ namespace
 			hResult = vBitmapImageInstance.iWICBitmapFrameEncode->SetSize(vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting bitmap frame size") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting bitmap frame size");
 			}
 
 			AVDebugWriteLine("Bitmap frame size, Width: " << vCaptureDetails.MediaWidth << " Height: " << vCaptureDetails.MediaHeight);
@@ -119,7 +119,7 @@ namespace
 			hResult = vBitmapImageInstance.iWICBitmapFrameEncode->SetResolution(96, 96);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting bitmap frame resolution") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting bitmap frame resolution");
 			}
 
 			//Write data to bitmap frame and convert jpg
@@ -129,36 +129,36 @@ namespace
 				hResult = vBitmapImageInstance.iWICImagingFactory->CreateBitmapFromMemory(vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight, vBitmapImageInstance.iWicPixelFormatGuidSource, vCaptureDetails.MediaRowByteSize, vCaptureDetails.MediaTotalByteSize, bitmapData, &vBitmapImageInstance.iWICBitmap);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating bitmap from memory") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating bitmap from memory");
 				}
 
 				//Create wic format converter
 				hResult = vBitmapImageInstance.iWICImagingFactory->CreateFormatConverter(&vBitmapImageInstance.iWICFormatConverter);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating wic format converter") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating wic format converter");
 				}
 
 				//Initialize wic format converter
 				hResult = vBitmapImageInstance.iWICFormatConverter->Initialize(vBitmapImageInstance.iWICBitmap, vBitmapImageInstance.iWicPixelFormatGuidJpeg, WICBitmapDitherTypeNone, 0, 0, WICBitmapPaletteTypeCustom);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed initializing wic format converter") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed initializing wic format converter");
 				}
 
 				//Bitmap frame set pixel format
 				hResult = vBitmapImageInstance.iWICBitmapFrameEncode->SetPixelFormat(&vBitmapImageInstance.iWicPixelFormatGuidJpeg);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting bitmap frame pixel format") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting bitmap frame pixel format");
 				}
 
-				//Bitmap encode write
+				//Bitmap frame encode write
 				WICRect iWicRectangle = { 0, 0, (INT)vCaptureDetails.MediaWidth, (INT)vCaptureDetails.MediaHeight };
 				hResult = vBitmapImageInstance.iWICBitmapFrameEncode->WriteSource(vBitmapImageInstance.iWICFormatConverter, &iWicRectangle);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed encoding bitmap write") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed encoding bitmap frame write source");
 				}
 			}
 			else
@@ -167,14 +167,14 @@ namespace
 				hResult = vBitmapImageInstance.iWICBitmapFrameEncode->SetPixelFormat(&vBitmapImageInstance.iWicPixelFormatGuidSource);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed setting bitmap frame pixel format") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed setting bitmap frame pixel format");
 				}
 
 				//Bitmap frame encode write
 				hResult = vBitmapImageInstance.iWICBitmapFrameEncode->WritePixels(vCaptureDetails.MediaHeight, vCaptureDetails.MediaRowByteSize, vCaptureDetails.MediaTotalByteSize, bitmapData);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed encoding bitmap frame write") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"Failed encoding bitmap frame write pixels");
 				}
 			}
 
@@ -182,23 +182,23 @@ namespace
 			hResult = vBitmapImageInstance.iWICBitmapFrameEncode->Commit();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed encoding bitmap frame commit") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed encoding bitmap frame commit");
 			}
 
 			//Bitmap encode commit
 			hResult = vBitmapImageInstance.iWICBitmapEncoder->Commit();
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed encoding bitmap commit") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed encoding bitmap commit");
 			}
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"BitmapDataSaveFile failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"BitmapDataSaveFile (Exception)");
 		}
 	}
 
@@ -220,7 +220,7 @@ namespace
 					PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 					//Return result
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Image format does not support HDR");
 				}
 				imageSaveFormat = GUID_ContainerFormatJpeg;
 			}
@@ -232,7 +232,7 @@ namespace
 					PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 					//Return result
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Image format does not support HDR");
 				}
 				imageSaveFormat = GUID_ContainerFormatPng;
 			}
@@ -244,7 +244,7 @@ namespace
 					PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 					//Return result
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Image format does not support HDR");
 				}
 				imageSaveFormat = GUID_ContainerFormatBmp;
 			}
@@ -256,7 +256,7 @@ namespace
 					PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 					//Return result
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Image format does not support HDR");
 				}
 				imageSaveFormat = GUID_ContainerFormatTiff;
 			}
@@ -268,7 +268,7 @@ namespace
 					PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 					//Return result
-					return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image format does not support HDR") };
+					return CaptureResult(CaptureStatus::Failed, 0, L"Image format does not support HDR");
 				}
 				imageSaveFormat = GUID_ContainerFormatHeif;
 			}
@@ -283,7 +283,7 @@ namespace
 				PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 				//Return result
-				return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"Image bytes are empty") };
+				return CaptureResult(CaptureStatus::Failed, 0, L"Captured image bytes are empty");
 			}
 
 			//Save bitmap data to file
@@ -308,7 +308,7 @@ namespace
 			PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"CaptureImageCode failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureImageCode failed (Exception)");
 		}
 	}
 }

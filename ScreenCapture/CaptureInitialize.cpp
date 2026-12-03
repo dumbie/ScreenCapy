@@ -21,12 +21,12 @@ namespace
 				if (SUCCEEDED(hResult))
 				{
 					AVDebugWriteLine("Created DirectX device with feature level: " << D3DFeatureLevelsArray[arrayCount]);
-					return { .Status = CaptureStatus::Success };
+					return CaptureResult(CaptureStatus::Success, 0, L"");
 				}
 			}
 		}
 		catch (...) {}
-		return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"InitializeDirectXCreateDevice failed") };
+		return CaptureResult(CaptureStatus::Failed, hResult, L"InitializeDirectXCreateDevice failed (Exception)");
 	}
 
 	CaptureResult InitializeDirectXCreate(UINT monitorId)
@@ -44,52 +44,52 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->QueryInterface(&vDirectXInstance.iDxgiDevice4);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed converting iDxgiDevice4") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed converting iDxgiDevice4");
 			}
 
 			//Convert variables
 			hResult = vDirectXInstance.iD3D11Device5->QueryInterface(&vDirectXInstance.iD3D11Multithread0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed converting iD3D11Multithread0") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed converting iD3D11Multithread0");
 			}
 
 			//Get DXGI Adapter
 			hResult = vDirectXInstance.iDxgiDevice4->GetParent(IID_PPV_ARGS(&vDirectXInstance.iDxgiAdapter4));
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting DXGI adapter") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting DXGI adapter");
 			}
 
 			//Get DXGI Output
 			hResult = vDirectXInstance.iDxgiAdapter4->EnumOutputs(monitorId, (IDXGIOutput**)&vDirectXInstance.iDxgiOutput6);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting DXGI output") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting DXGI output");
 			}
 
 			//Get DXGI Factory
 			hResult = vDirectXInstance.iDxgiAdapter4->GetParent(IID_PPV_ARGS(&vDirectXInstance.iDxgiFactory7));
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting DXGI factory") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting DXGI factory");
 			}
 
 			//Get output description
 			hResult = vDirectXInstance.iDxgiOutput6->GetDesc1(&vDirectXInstance.iDxgiOutputDescription1);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed getting output description") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed getting output description");
 			}
 
 			//Return result
 			AVDebugWriteLine("DirectX initialized successfully for monitor: " << monitorId);
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeDirectXCreate failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeDirectXCreate failed (Exception)");
 		}
 	}
 
@@ -104,12 +104,12 @@ namespace
 				if (NT_SUCCESS(ntStatus))
 				{
 					AVDebugWriteLine("Set D3DKMT ProcessSchedulingPriorityClass: " << D3DKMTSchedulingPriorityClassArray[arrayCount]);
-					return { .Status = CaptureStatus::Success };
+					return CaptureResult(CaptureStatus::Success, 0, L"");
 				}
 			}
 		}
 		catch (...) {}
-		return { .Status = CaptureStatus::Failed, .ResultCode = ntStatus, .Message = SysAllocString(L"InitializeDirectXSetKMT failed") };
+		return CaptureResult(CaptureStatus::Failed, ntStatus, L"InitializeDirectXSetKMT failed (Exception)");
 	}
 
 	CaptureResult InitializeDirectXTweaks()
@@ -127,31 +127,31 @@ namespace
 			//hResult = vDirectXInstance.iDxgiDevice4->SetMaximumFrameLatency(16);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"SetMaximumFrameLatency failed") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"SetMaximumFrameLatency failed");
 			//}
 
 			////Set gpu thread scheduler priority
 			//hResult = vDirectXInstance.iDxgiDevice4->SetGPUThreadPriority(0);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"SetGPUThreadPriority failed") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"SetGPUThreadPriority failed");
 			//}
 
 			////Set multithread protection
 			//hResult = vDirectXInstance.iD3D11Multithread0->SetMultithreadProtected(1);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"SetMultithreadProtected failed") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"SetMultithreadProtected failed");
 			//}
 
 			//Return result
 			AVDebugWriteLine("DirectX performance tweaks applied.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeDirectXTweaks failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeDirectXTweaks failed (Exception)");
 		}
 	}
 
@@ -174,7 +174,7 @@ namespace
 			}
 		}
 		catch (...) {}
-		return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeDirectXLoop failed") };
+		return CaptureResult(CaptureStatus::Failed, 0, L"InitializeDirectXLoop failed (Exception)");
 	}
 
 	CaptureResult InitializeSamplerState()
@@ -201,7 +201,7 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateSamplerState(&iD3DSamplerDescription, &vDirectXInstance.iD3D11SamplerStatePoint);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateSamplerState point failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateSamplerState point failed");
 			}
 
 			//Create linear sampler state
@@ -209,7 +209,7 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateSamplerState(&iD3DSamplerDescription, &vDirectXInstance.iD3D11SamplerStateLinear);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateSamplerState linear failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateSamplerState linear failed");
 			}
 
 			//Set sampler states
@@ -217,12 +217,12 @@ namespace
 			vDirectXInstance.iD3D11DeviceContext4->PSSetSamplers(1, 1, &vDirectXInstance.iD3D11SamplerStateLinear);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeSamplerState failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeSamplerState failed (Exception)");
 		}
 	}
 
@@ -235,7 +235,7 @@ namespace
 			hResult = CreateDirect3D11DeviceFromDXGIDevice(vDirectXInstance.iDxgiDevice4, inspectable.put());
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateDirect3D11DeviceFromDXGIDevice failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateDirect3D11DeviceFromDXGIDevice failed");
 			}
 			vWgcInstance.vGraphicsD3D11Device = inspectable.as<winrt::Windows::Graphics::DirectX::Direct3D11::IDirect3DDevice>();
 
@@ -261,14 +261,14 @@ namespace
 			//hResult = interop_factory->CreateForWindow(GetForegroundWindow(), interop_uuid, (void**)&vWgcInstance.vGraphicsCaptureItem);
 			//if (FAILED(hResult))
 			//{
-			//	return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateForWindow failed") };
+			//	return CaptureResult(CaptureStatus::Failed, hResult, L"Creating capture item for window failed");
 			//}
 
 			//Create capture item for monitor
 			hResult = interop_factory->CreateForMonitor(vDirectXInstance.iDxgiOutputDescription1.Monitor, interop_uuid, (void**)&vWgcInstance.vGraphicsCaptureItem);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateForMonitor failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Creating capture item for monitor failed");
 			}
 
 			//Create capture session
@@ -311,12 +311,12 @@ namespace
 
 			//Return result
 			AVDebugWriteLine("Windows Graphics Capture initialized.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeWgc failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeWgc failed (Exception)");
 		}
 	}
 
@@ -342,28 +342,28 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescRenderTargetView, NULL, &vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture1);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D RenderTargetView failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D RenderTargetView failed");
 			}
 
 			//Create and set render target view
 			hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture1, NULL, &vDirectXInstance.iD3D11RenderTargetView0PassCapture1);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 			}
 
 			//Create render target view texture (Pass Capture 2)
 			hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescRenderTargetView, NULL, &vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D RenderTargetView failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D RenderTargetView failed");
 			}
 
 			//Create and set render target view
 			hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassCapture2, NULL, &vDirectXInstance.iD3D11RenderTargetView0PassCapture2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 			}
 
 			if (vDirectXInstance.TextureFormatOutput == DXGI_FORMAT_NV12)
@@ -377,7 +377,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescRenderTargetView, NULL, &vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D RenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D RenderTargetView failed");
 				}
 
 				//Create and set render target view (Luma Y NV12)
@@ -387,7 +387,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, &iD3DRenderTargetViewDescriptionLuma, &vDirectXInstance.iD3D11RenderTargetView0PassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 				}
 
 				//Create and set render target view (Chroma CbCr NV12)
@@ -397,7 +397,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, &iD3DRenderTargetViewDescriptionChroma, &vDirectXInstance.iD3D11RenderTargetView0PassOutput2);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 				}
 			}
 			else if (vDirectXInstance.TextureFormatOutput == DXGI_FORMAT_P010)
@@ -411,7 +411,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescRenderTargetView, NULL, &vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D RenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D RenderTargetView failed");
 				}
 
 				//Create and set render target view (Luma Y P010)
@@ -421,7 +421,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, &iD3DRenderTargetViewDescriptionLuma, &vDirectXInstance.iD3D11RenderTargetView0PassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 				}
 
 				//Create and set render target view (Chroma CbCr P010)
@@ -431,7 +431,7 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, &iD3DRenderTargetViewDescriptionChroma, &vDirectXInstance.iD3D11RenderTargetView0PassOutput2);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 				}
 			}
 			else
@@ -445,14 +445,14 @@ namespace
 				hResult = vDirectXInstance.iD3D11Device5->CreateTexture2D(&iD3DTexture2D0DescRenderTargetView, NULL, &vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateTexture2D RenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateTexture2D RenderTargetView failed");
 				}
 
 				//Create and set render target view
 				hResult = vDirectXInstance.iD3D11Device5->CreateRenderTargetView(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, NULL, &vDirectXInstance.iD3D11RenderTargetView0PassOutput1);
 				if (FAILED(hResult))
 				{
-					return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"CreateRenderTargetView failed") };
+					return CaptureResult(CaptureStatus::Failed, hResult, L"CreateRenderTargetView failed");
 				}
 			}
 
@@ -463,12 +463,12 @@ namespace
 			vDirectXInstance.iD3D11DeviceContext4->ClearRenderTargetView(vDirectXInstance.iD3D11RenderTargetView0PassOutput2, ColorRgbaBlack);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeRenderTargetView failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeRenderTargetView failed (Exception)");
 		}
 	}
 
@@ -493,12 +493,12 @@ namespace
 			vDirectXInstance.iD3D11ViewPortHalf.TopLeftY = 0.0F;
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeViewPort failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeViewPort failed (Exception)");
 		}
 	}
 
@@ -513,54 +513,54 @@ namespace
 			hResult = D3DCompileFromFile(L"Shaders\\VertexShader.hlsl", NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "vs_5_0", iD3DCompileFlags, NULL, &vDirectXInstance.iD3DBlobShaderVertex0, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed loading vertex shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed loading vertex shader");
 			}
 			hResult = D3DCompileFromFile(L"Shaders\\PixelShaderPassCapture1.hlsl", NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", iD3DCompileFlags, NULL, &vDirectXInstance.iD3DBlobShaderPixel0PassCapture1, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed loading pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed loading pixel shader");
 			}
 			hResult = D3DCompileFromFile(L"Shaders\\PixelShaderPassCapture2.hlsl", NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", iD3DCompileFlags, NULL, &vDirectXInstance.iD3DBlobShaderPixel0PassCapture2, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed loading pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed loading pixel shader");
 			}
 			hResult = D3DCompileFromFile(L"Shaders\\PixelShaderPassOutput1.hlsl", NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", iD3DCompileFlags, NULL, &vDirectXInstance.iD3DBlobShaderPixel0PassOutput1, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed loading pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed loading pixel shader");
 			}
 			hResult = D3DCompileFromFile(L"Shaders\\PixelShaderPassOutput2.hlsl", NULL, D3D_COMPILE_STANDARD_FILE_INCLUDE, "main", "ps_5_0", iD3DCompileFlags, NULL, &vDirectXInstance.iD3DBlobShaderPixel0PassOutput2, NULL);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed loading pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed loading pixel shader");
 			}
 
 			//Create shaders from blob
 			hResult = vDirectXInstance.iD3D11Device5->CreateVertexShader(vDirectXInstance.iD3DBlobShaderVertex0->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderVertex0->GetBufferSize(), NULL, &vDirectXInstance.iD3D11ShaderVertex0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating vertex shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating vertex shader");
 			}
 			hResult = vDirectXInstance.iD3D11Device5->CreatePixelShader(vDirectXInstance.iD3DBlobShaderPixel0PassCapture1->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderPixel0PassCapture1->GetBufferSize(), NULL, &vDirectXInstance.iD3D11ShaderPixel0PassCapture1);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating pixel shader");
 			}
 			hResult = vDirectXInstance.iD3D11Device5->CreatePixelShader(vDirectXInstance.iD3DBlobShaderPixel0PassCapture2->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderPixel0PassCapture2->GetBufferSize(), NULL, &vDirectXInstance.iD3D11ShaderPixel0PassCapture2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating pixel shader");
 			}
 			hResult = vDirectXInstance.iD3D11Device5->CreatePixelShader(vDirectXInstance.iD3DBlobShaderPixel0PassOutput1->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderPixel0PassOutput1->GetBufferSize(), NULL, &vDirectXInstance.iD3D11ShaderPixel0PassOutput1);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating pixel shader");
 			}
 			hResult = vDirectXInstance.iD3D11Device5->CreatePixelShader(vDirectXInstance.iD3DBlobShaderPixel0PassOutput2->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderPixel0PassOutput2->GetBufferSize(), NULL, &vDirectXInstance.iD3D11ShaderPixel0PassOutput2);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating pixel shader") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating pixel shader");
 			}
 
 			//Set vertex shader
@@ -570,19 +570,19 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateInputLayout(InputElementsArray, InputElementsCount, vDirectXInstance.iD3DBlobShaderVertex0->GetBufferPointer(), vDirectXInstance.iD3DBlobShaderVertex0->GetBufferSize(), &vDirectXInstance.iD3D11InputLayout0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating input layout") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating input layout");
 			}
 
 			//Set input layout
 			vDirectXInstance.iD3D11DeviceContext4->IASetInputLayout(vDirectXInstance.iD3D11InputLayout0);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"InitializeShaders failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"InitializeShaders failed (Exception)");
 		}
 	}
 
@@ -634,19 +634,19 @@ namespace
 			hResult = vDirectXInstance.iD3D11Device5->CreateBuffer(&bufferDescription, &subResourceData, &vDirectXInstance.iD3D11BufferPixel0);
 			if (FAILED(hResult))
 			{
-				return { .Status = CaptureStatus::Failed, .ResultCode = hResult, .Message = SysAllocString(L"Failed creating shader variables buffer") };
+				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed creating shader variables buffer");
 			}
 
 			//Set shader variables
 			vDirectXInstance.iD3D11DeviceContext4->PSSetConstantBuffers(0, 1, &vDirectXInstance.iD3D11BufferPixel0);
 
 			//Return result
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"SetShaderVariables failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"SetShaderVariables failed (Exception)");
 		}
 	}
 
@@ -659,13 +659,13 @@ namespace
 			{
 				//Return result
 				AVDebugWriteLine("Capture is currently initializing.");
-				return { .Status = CaptureStatus::Busy, .Message = SysAllocString(L"Currently initializing") };
+				return CaptureResult(CaptureStatus::Busy, 0, L"Currently initializing");
 			}
 			else if (!forceInitialize && vCaptureInstance.vInstanceInitialized)
 			{
 				//Return result
 				AVDebugWriteLine("Capture is already initialized.");
-				return { .Status = CaptureStatus::Success, .Message = SysAllocString(L"Already initialized") };
+				return CaptureResult(CaptureStatus::Success, 0, L"Already initialized");
 			}
 
 			//Update instance status
@@ -842,7 +842,7 @@ namespace
 
 			//Return result
 			AVDebugWriteLine("Capture initialized successfully.");
-			return { .Status = CaptureStatus::Success };
+			return CaptureResult(CaptureStatus::Success, 0, L"");
 		}
 		catch (...)
 		{
@@ -853,7 +853,7 @@ namespace
 			PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
 
 			//Return result
-			return { .Status = CaptureStatus::Failed, .Message = SysAllocString(L"CaptureInitializeCode failed") };
+			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureInitializeCode failed (Exception)");
 		}
 	}
 }
