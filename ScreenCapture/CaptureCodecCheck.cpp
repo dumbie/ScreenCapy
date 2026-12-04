@@ -20,7 +20,7 @@ namespace
 					CoTaskMemFree(releasePointer);
 				});
 			MFT_REGISTER_TYPE_INFO mftRegisterTypeInfo = { MFMediaType_Video, subType };
-			hResult = MFTEnumEx(MFT_CATEGORY_VIDEO_ENCODER, MFT_ENUM_FLAG_HARDWARE, NULL, &mftRegisterTypeInfo, &pppMFTActivate.Get(), &numMFTActivate);
+			hResult = MFTEnumEx(MFT_CATEGORY_VIDEO_ENCODER, MFT_ENUM_FLAG_SYNCMFT | MFT_ENUM_FLAG_ASYNCMFT | MFT_ENUM_FLAG_HARDWARE, NULL, &mftRegisterTypeInfo, &pppMFTActivate.Get(), &numMFTActivate);
 
 			//Check result
 			if (SUCCEEDED(hResult) && numMFTActivate > 0)
