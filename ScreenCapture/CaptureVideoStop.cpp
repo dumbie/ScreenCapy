@@ -13,13 +13,6 @@ namespace
 				//Release resources
 				DirectXResetVariablesLoop();
 				MediaFoundationResetVariablesAll();
-
-				//Trigger capture event
-				if (vCaptureEventVideoCaptureStopped)
-				{
-					std::thread threadEvent(vCaptureEventVideoCaptureStopped);
-					threadEvent.detach();
-				}
 			});
 		try
 		{
@@ -30,6 +23,10 @@ namespace
 			//hResult = vMediaFoundationInstance.imfSinkWriter->Flush(MF_SINK_WRITER_ALL_STREAMS);
 			//if (FAILED(hResult))
 			//{
+			//	//Play audio effect
+			//	PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
+
+			//	//Return result
 			//	return CaptureResult(CaptureStatus::Failed, hResult, L"Failed flushing media capture");
 			//}
 
@@ -37,6 +34,10 @@ namespace
 			//hResult = vMediaFoundationInstance.imfSinkWriter->NotifyEndOfSegment(MF_SINK_WRITER_ALL_STREAMS);
 			//if (FAILED(hResult))
 			//{
+			//	//Play audio effect
+			//	PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
+
+			//	//Return result
 			//	return CaptureResult(CaptureStatus::Failed, hResult, L"Failed notifying end of segment media capture");
 			//}
 
@@ -44,6 +45,10 @@ namespace
 			hResult = vMediaFoundationInstance.imfSinkWriter->Finalize();
 			if (FAILED(hResult))
 			{
+				//Play audio effect
+				PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
+
+				//Return result
 				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed finalizing media capture");
 			}
 
@@ -51,6 +56,10 @@ namespace
 			hResult = MFShutdown();
 			if (FAILED(hResult))
 			{
+				//Play audio effect
+				PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
+
+				//Return result
 				return CaptureResult(CaptureStatus::Failed, hResult, L"Failed stopping media foundation");
 			}
 
@@ -63,6 +72,9 @@ namespace
 		}
 		catch (...)
 		{
+			//Play audio effect
+			PlayAudio(L"Assets\\Capture\\CaptureFailed.mp3");
+
 			//Return result
 			return CaptureResult(CaptureStatus::Failed, 0, L"CaptureVideoStopCode failed (Exception)");
 		}

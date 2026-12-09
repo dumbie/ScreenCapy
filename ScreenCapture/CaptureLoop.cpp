@@ -26,7 +26,7 @@ namespace
 					if (!vDirectXInstance.iDxgiFactory7->IsCurrent())
 					{
 						//Note: triggers before monitor finishes powering on failing DxgiAdapter EnumOutputs.
-						//Note: triggers on resolution change, monitor power on, hdr switch and driver resets.
+						//Note: triggers on resolution change, monitor power on, hdr switch, uac prompt and driver resets.
 						AVDebugWriteLine("Capture device has changed, reset recommended.");
 
 						if (vCaptureEventDeviceChangeDetected)
@@ -92,6 +92,11 @@ namespace
 							//Write media bytes to sink
 							//AVDebugWriteLine("Screen write details: " << currentScreenTimeStart << " / " << dataScreen.ScreenCaptureTime << " / " << currentScreenTimeDuration << " / " << dataScreen.Duplicate);
 							WriteMediaTexture2D(vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, vCaptureDetails.MediaTotalByteSize, false, vMediaFoundationInstance.vOutVideoStreamIndex, currentScreenTimeStart, currentScreenTimeDuration);
+							//std::thread threadWriteSample(WriteMediaTexture2D, vDirectXInstance.iD3D11Texture2D0RenderTargetViewPassOutput1, vCaptureDetails.MediaTotalByteSize, false, vMediaFoundationInstance.vOutVideoStreamIndex, currentScreenTimeStart, currentScreenTimeDuration);
+							//threadWriteSample.detach();
+
+							////Delay screen capture
+							//AVHighResDelay(defaultScreenTimeDuration / vReferenceTimeToMilliseconds);
 						}
 						else
 						{
@@ -147,6 +152,8 @@ namespace
 						//Write media bytes to sink
 						//AVDebugWriteLine("Audio write details: " << mediaTimeStart << " / " << dataAudio.AudioCaptureTime << " / " << dataAudio.AudioDuration << " / " << dataAudio.Silent << " / " << dataAudio.DataDiscontinuity << " / " << dataAudio.TimestampError << " / " << dataAudio.Duplicate);
 						WriteMediaDataBytes(dataAudio.AudioBytes, true, dataAudio.DataDiscontinuity || dataAudio.TimestampError, vMediaFoundationInstance.vOutAudioStreamIndex, mediaTimeStart, dataAudio.AudioDuration);
+						//std::thread threadWriteSample(WriteMediaDataBytes, dataAudio.AudioBytes, true, dataAudio.DataDiscontinuity || dataAudio.TimestampError, vMediaFoundationInstance.vOutAudioStreamIndex, mediaTimeStart, dataAudio.AudioDuration);
+						//threadWriteSample.detach();
 					}
 					else
 					{

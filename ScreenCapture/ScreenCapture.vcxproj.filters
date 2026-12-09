@@ -30,9 +30,6 @@
     <ClCompile Include="CaptureTexture.cpp">
       <Filter>Source files</Filter>
     </ClCompile>
-    <ClCompile Include="CaptureClasses.h">
-      <Filter>Header files</Filter>
-    </ClCompile>
     <ClCompile Include="CaptureDetails.cpp">
       <Filter>Source files</Filter>
     </ClCompile>
@@ -75,6 +72,9 @@
     <ClCompile Include="CaptureCodecCheck.cpp">
       <Filter>Source files</Filter>
     </ClCompile>
+    <ClCompile Include="pch.cpp">
+      <Filter>Resource files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="AssemblyInfo.rc">
@@ -85,7 +85,10 @@
     <ClInclude Include="CaptureVariables.h">
       <Filter>Header files</Filter>
     </ClInclude>
-    <ClInclude Include="CaptureIncludes.h">
+    <ClInclude Include="pch.h">
+      <Filter>Resource files</Filter>
+    </ClInclude>
+    <ClInclude Include="CaptureClasses.h">
       <Filter>Header files</Filter>
     </ClInclude>
   </ItemGroup>
@@ -93,13 +96,28 @@
     <CopyFileToFolders Include="Shaders\BlurShader.hlsl">
       <Filter>Shader files</Filter>
     </CopyFileToFolders>
+    <CopyFileToFolders Include="Shaders\ColorAdjustShader.hlsl">
+      <Filter>Shader files</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Shaders\ColorConvertShader.hlsl">
+      <Filter>Shader files</Filter>
+    </CopyFileToFolders>
     <CopyFileToFolders Include="Shaders\FilterShader.hlsl">
       <Filter>Shader files</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="Shaders\PixelShaderPass1.hlsl">
+    <CopyFileToFolders Include="Shaders\PixelShaderPassCapture1.hlsl">
       <Filter>Shader files</Filter>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="Shaders\PixelShaderPass2.hlsl">
+    <CopyFileToFolders Include="Shaders\PixelShaderPassCapture2.hlsl">
+      <Filter>Shader files</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Shaders\PixelShaderPassOutput1.hlsl">
+      <Filter>Shader files</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Shaders\PixelShaderPassOutput2.hlsl">
+      <Filter>Shader files</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="Shaders\SharpnessShader.hlsl">
       <Filter>Shader files</Filter>
     </CopyFileToFolders>
     <CopyFileToFolders Include="Shaders\VertexShader.hlsl">

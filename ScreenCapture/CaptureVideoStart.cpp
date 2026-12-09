@@ -15,6 +15,7 @@ namespace
 			//Check capture status
 			if (vMediaFoundationInstance.vMediaCapturing)
 			{
+				//Return result
 				return CaptureResult(CaptureStatus::Busy, 0, L"Video is already capturing");
 			}
 

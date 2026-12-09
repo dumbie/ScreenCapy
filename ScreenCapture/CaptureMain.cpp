@@ -126,11 +126,6 @@ namespace
 			return vMediaFoundationInstance.vMediaCapturing;
 		}
 
-		__declspec(dllexport) void CaptureEventVideoCaptureStopped(CaptureEvent captureEvent)
-		{
-			vCaptureEventVideoCaptureStopped = captureEvent;
-		}
-
 		__declspec(dllexport) void CaptureEventDeviceChangeDetected(CaptureEvent captureEvent)
 		{
 			vCaptureEventDeviceChangeDetected = captureEvent;
