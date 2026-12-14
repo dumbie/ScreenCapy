@@ -66,8 +66,9 @@ namespace
 		UINT AudioSampleRate = 48000;
 		VideoFormats VideoFormat = VideoFormats::H264;
 		VideoRateControls VideoRateControl = VideoRateControls::VBR;
-		UINT VideoBitRate = 35000;
+		UINT VideoBitRate = 40000;
 		UINT VideoFrameRate = 60;
+		FLOAT VideoGopMultiplier = 3.00F;
 	};
 
 	struct CaptureSettings

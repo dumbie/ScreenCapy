@@ -65,7 +65,6 @@ namespace
 			//Set encoding settings
 			imfMediaTypeVideoOutput->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
 			imfMediaTypeVideoOutput->SetGUID(MF_MT_SUBTYPE, targetVideoFormat);
-			imfMediaTypeVideoOutput->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1);
 			imfMediaTypeVideoOutput->SetUINT32(MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive);
 			imfMediaTypeVideoOutput->SetUINT32(MF_MT_VIDEO_NOMINAL_RANGE, targetVideoNominalRange);
 			MFSetAttributeSize(imfMediaTypeVideoOutput, MF_MT_FRAME_SIZE, vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight);
@@ -145,8 +144,11 @@ namespace
 			CComPtr<IMFAttributes> imfAttributesEncoding;
 			MFCreateAttributes(&imfAttributesEncoding, 0);
 
+			//Set video bit rate
+			UINT32 targetVideoBitRate = vMediaSettings.VideoBitRate * 1000;
+			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonMeanBitRate, targetVideoBitRate);
+
 			//Set video rate control
-			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonMeanBitRate, vMediaSettings.VideoBitRate * 1000);
 			if (vMediaSettings.VideoRateControl == VideoRateControls::CBR)
 			{
 				//Constant Rate Control
@@ -164,7 +166,7 @@ namespace
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonQualityVsSpeed, 100);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonLowLatency, 1);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncCommonRealTime, 1);
-			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVGOPSize, vMediaSettings.VideoFrameRate * 2);
+			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVGOPSize, vMediaSettings.VideoFrameRate * vMediaSettings.VideoGopMultiplier);
 			imfAttributesEncoding->SetUINT32(CODECAPI_AVEncMPVDefaultBPictureCount, 0);
 
 			//Create video media type
@@ -177,7 +179,6 @@ namespace
 
 			//Set encoding settings
 			imfMediaTypeVideoInput->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Video);
-			imfMediaTypeVideoInput->SetUINT32(MF_MT_ALL_SAMPLES_INDEPENDENT, 1);
 			MFSetAttributeSize(imfMediaTypeVideoInput, MF_MT_FRAME_SIZE, vCaptureDetails.MediaWidth, vCaptureDetails.MediaHeight);
 			MFSetAttributeRatio(imfMediaTypeVideoInput, MF_MT_FRAME_RATE, vMediaSettings.VideoFrameRate, 1);
 			MFSetAttributeRatio(imfMediaTypeVideoInput, MF_MT_PIXEL_ASPECT_RATIO, 1, 1);
