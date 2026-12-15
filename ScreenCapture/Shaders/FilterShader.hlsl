@@ -1,49 +1,56 @@
-//Box filter
-float4 TextureFilterBox(Texture2D _texture2D, SamplerState _samplerState, float2 texCoord, float2 texSize)
+//Adaptive downscale filter
+//Note: Use linear sampler for best result.
+float4 TextureFilterDownscaleAdaptive(Texture2D _texture2D, SamplerState _samplerState, float2 texCoord, float2 textureSize, float2 textureDdxy, float2 texelSize)
 {
-    float2 pixel = texCoord * texSize - 0.5F;
-    float2 floorpx = floor(pixel);
-    float2 fracpx = frac(pixel);
+    //Calculate offset
+    float2 scaleRatio = abs(textureDdxy) * textureSize;
+    float2 scaleRadius = clamp((scaleRatio - 1.00F) * 0.60F, 0.00F, 1.25F);
+    float2 scaleOffset = scaleRadius * texelSize;
 
-    //Set positions
-    float2 posTopLeft = (floorpx + float2(0.0F, 0.0F) + 0.5F) / texSize;
-    float2 posTopRight = (floorpx + float2(1.0F, 0.0F) + 0.5F) / texSize;
-    float2 posBottomLeft = (floorpx + float2(0.0F, 1.0F) + 0.5F) / texSize;
-    float2 posBottomRight = (floorpx + float2(1.0F, 1.0F) + 0.5F) / texSize;
+    //Sample cardinal (Left, Right, Up, Down)
+    float4 left = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, 0.0));
+    float4 right = _texture2D.Sample(_samplerState, texCoord + float2(scaleOffset.x, 0.0));
+    float4 up = _texture2D.Sample(_samplerState, texCoord + float2(0.0, scaleOffset.y));
+    float4 down = _texture2D.Sample(_samplerState, texCoord + float2(0.0, -scaleOffset.y));
 
-    //Sample texture
-    float4 topLeft = _texture2D.Sample(_samplerState, posTopLeft);
-    float4 topRight = _texture2D.Sample(_samplerState, posTopRight);
-    float4 bottomLeft = _texture2D.Sample(_samplerState, posBottomLeft);
-    float4 bottomRight = _texture2D.Sample(_samplerState, posBottomRight);
+    //Sample diagonal (Top-Left, Top-Right, Bottom-Left, Bottom-Right)
+    float4 topLeft = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, scaleOffset.y));
+    float4 topRight = _texture2D.Sample(_samplerState, texCoord + float2(scaleOffset.x, scaleOffset.y));
+    float4 bottomLeft = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, -scaleOffset.y));
+    float4 bottomRight = _texture2D.Sample(_samplerState, texCoord + float2(scaleOffset.x, -scaleOffset.y));
 
-    //Average
-    return (topLeft + topRight + bottomLeft + bottomRight) / 4.0F;
+    //Average samples
+    return (left + right + down + up + bottomLeft + bottomRight + topLeft + topRight) * 0.125F;
 }
 
-//Bilinear filter
-float4 TextureFilterBilinear(Texture2D _texture2D, SamplerState _samplerState, float2 texCoord, float2 texSize)
+//Chroma 4:2:0 filter
+//Note: Use linear sampler for best result.
+//Note: Reduces rainbow effect on Cleartype text.
+float4 TextureFilterChroma420(Texture2D _texture2D, SamplerState _samplerState, float2 textureCoord, float2 texelSize)
 {
-    float2 pixel = texCoord * texSize - 0.5F;
-    float2 floorpx = floor(pixel);
-    float2 fracpx = frac(pixel);
+    //Offsets and weights
+    static const int offsets[6] =
+    {
+        -3, -2, -1, 0, 1, 2
+    };
 
-    //Set positions
-    float2 posTopLeft = (floorpx + float2(0.0F, 0.0F) + 0.5F) / texSize;
-    float2 posTopRight = (floorpx + float2(1.0F, 0.0F) + 0.5F) / texSize;
-    float2 posBottomLeft = (floorpx + float2(0.0F, 1.0F) + 0.5F) / texSize;
-    float2 posBottomRight = (floorpx + float2(1.0F, 1.0F) + 0.5F) / texSize;
+    static const float weights[6] =
+    {
+        1.0 / 50.0,
+        8.0 / 50.0,
+        16.0 / 50.0,
+        16.0 / 50.0,
+        8.0 / 50.0,
+        1.0 / 50.0
+    };
 
-    //Sample texture
-    float4 topLeft = _texture2D.Sample(_samplerState, posTopLeft);
-    float4 topRight = _texture2D.Sample(_samplerState, posTopRight);
-    float4 bottomLeft = _texture2D.Sample(_samplerState, posBottomLeft);
-    float4 bottomRight = _texture2D.Sample(_samplerState, posBottomRight);
+    //Filter Chroma 4:2:0 Horizontal
+    float3 chromaFilter = float3(0.0F, 0.0F, 0.0F);
+    for (int i = 0; i < 6; i++)
+    {
+        chromaFilter += _texture2D.Sample(_samplerState, textureCoord + float2(offsets[i] * texelSize.x, 0.0F)).rgb * weights[i];
+    }
 
-    //Horizontal interpolation
-    float4 combinedTop = lerp(topLeft, topRight, fracpx.x);
-    float4 combinedBottom = lerp(bottomLeft, bottomRight, fracpx.x);
-
-    //Vertical interpolation
-    return lerp(combinedTop, combinedBottom, fracpx.y);
+    //Return result
+    return float4(chromaFilter, 1.0F);
 }
