@@ -8,7 +8,7 @@ SamplerState _samplerStatePoint : register(s0);
 SamplerState _samplerStateLinear : register(s1);
 cbuffer _shaderVariables : register(b0)
 {
-    int TextureFilter;
+    bool TextureResizing;
     int TextureFormat;
     bool HDRtoSDR;
     float HDRPaperWhite;
@@ -34,52 +34,53 @@ struct PS_INPUT
 
 float4 main(PS_INPUT input) : SV_TARGET
 {
-    //Get texture colors
-    float4 color = _texture2D.Sample(_samplerStatePoint, input.TexCoord);
-
-    //Get original texture alpha
-    float colorAlpha = color.a;
-
     //Get texture size
     float2 textureSize = float2(0.0F, 0.0F);
     _texture2D.GetDimensions(textureSize.x, textureSize.y);
 
+    //Get texel size
+    float2 texelSize = 1.0F / textureSize;
+
     //Get texture ddxy
     float2 textureDdxy = float2(ddx(input.TexCoord.x), ddy(input.TexCoord.y));
 
-    //Adjust texture filter
-    if (TextureFilter == 1)
+    //Get texture colors
+    float4 textureRgba = float4(0.0F, 0.0F, 0.0F, 1.0F);
+    if (TextureResizing)
     {
-        color = TextureFilterBilinear(_texture2D, _samplerStatePoint, input.TexCoord, textureSize);
+        //Filter colors
+        textureRgba = TextureFilterDownscaleAdaptive(_texture2D, _samplerStateLinear, input.TexCoord, textureSize, textureDdxy, texelSize);
+    }
+    else
+    {
+        //Sample colors
+        textureRgba = _texture2D.Sample(_samplerStatePoint, input.TexCoord);
     }
 
     //Adjust sharpness
-    color = AdjustSharpnessLuminance(_texture2D, _samplerStatePoint, color, input.TexCoord, textureDdxy, Sharpness);
+    textureRgba = AdjustSharpnessLuminance(_texture2D, _samplerStatePoint, textureRgba, input.TexCoord, textureDdxy, Sharpness);
 
     //Adjust saturation
-    color = AdjustSaturation(color, Saturation);
+    textureRgba = AdjustSaturation(textureRgba, Saturation);
 
     //Adjust color channels
-    color = AdjustColorChannels(color, RedChannel, GreenChannel, BlueChannel);
+    textureRgba = AdjustColorChannels(textureRgba, RedChannel, GreenChannel, BlueChannel);
 
     //Adjust brightness
-    color = AdjustBrightness(color, Brightness);
+    textureRgba = AdjustBrightness(textureRgba, Brightness);
 
     //Adjust contrast
-    color = AdjustContrast(color, Contrast);
+    textureRgba = AdjustContrast(textureRgba, Contrast);
 
     //Adjust gamma
-    color = AdjustGamma(color, Gamma);
+    textureRgba = AdjustGamma(textureRgba, Gamma);
 
     //Adjust texture blur
     if (Blur != 0.0F)
     {
-        color = TextureBlurGaussianHorizontal(_texture2D, _samplerStatePoint, color, input.TexCoord, textureDdxy, Blur);
+        textureRgba = TextureBlurGaussianHorizontal(_texture2D, _samplerStatePoint, textureRgba, input.TexCoord, textureDdxy, Blur);
     }
 
-    //Set original texture alpha
-    color.a = colorAlpha;
-
-    //Return color
-    return color;
+    //Return texture colors
+    return float4(textureRgba.rgb, 1.0F);
 }

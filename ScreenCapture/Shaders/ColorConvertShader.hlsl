@@ -25,6 +25,36 @@ float3 ColorLinearToST2084(float3 colorRGB)
     return pow((0.8359375F + 18.8515625F * power) / (1.0F + 18.6875F * power), 78.84375F);
 }
 
+float3 ColorHdrLinearToSdrSrgb(float3 colorRGB, float SDRWhiteLevel, float HDRPaperWhite, float HDRBrightness)
+{
+    //Adjust SDR white level and HDR paper white
+    colorRGB /= (SDRWhiteLevel / HDRPaperWhite);
+
+    //Calculate color luminance
+    float luminance = max(max(colorRGB.r, colorRGB.g), colorRGB.b);
+
+    //Tone mapping with brightness
+    colorRGB /= 1.0F + (luminance / HDRBrightness);
+
+    //Convert Linear to SRGB
+    return ColorLinearToSrgb(colorRGB);
+}
+
+float3 ColorHdrLinearToST2084BT2020(float3 colorRGB)
+{
+    //Normalize RGB range
+    colorRGB = max(colorRGB, 0.0F) * 80.0F;
+
+    //Convert to BT.2020
+    colorRGB = ColorLinearToBT2020(colorRGB);
+
+    //Convert to ST2084
+    colorRGB = ColorLinearToST2084(colorRGB);
+
+    //Return result
+    return colorRGB;
+}
+
 float ColorEncodeNV12Y(float3 colorRGB)
 {
     float y = colorRGB.r * 0.2126F + colorRGB.g * 0.7152F + colorRGB.b * 0.0722F;

@@ -5,7 +5,7 @@ SamplerState _samplerStatePoint : register(s0);
 SamplerState _samplerStateLinear : register(s1);
 cbuffer _shaderVariables : register(b0)
 {
-    int TextureFilter;
+    bool TextureResizing;
     int TextureFormat;
     bool HDRtoSDR;
     float HDRPaperWhite;
@@ -31,29 +31,24 @@ struct PS_INPUT
 
 float4 main(PS_INPUT input) : SV_TARGET
 {
-    //Get texture position
-    float2 texturePosition = input.Position.xy;
+    //Get texture colors
+    float4 textureRgba = _texture2D.Sample(_samplerStatePoint, input.TexCoord);
 
-    //Get texture size
-    float2 textureSize = float2(0.0F, 0.0F);
-    _texture2D.GetDimensions(textureSize.x, textureSize.y);
-
-    //Check used media texture format
+    //Convert colors
     if (TextureFormat == 103)
     {
         //Convert to texture format NV12 (YCbCr 4:2:0) (Luma Y)
-        float3 textureRgb = _texture2D.Sample(_samplerStatePoint, input.TexCoord).rgb;
-        return float4(ColorEncodeNV12Y(textureRgb), 0.0F, 0.0F, 1.0F);
+        textureRgba = float4(ColorEncodeNV12Y(textureRgba.rgb), 0.0F, 0.0F, 1.0F);
     }
     else if (TextureFormat == 104)
     {
+        //Convert to HDR ST2084 BT2020
+        textureRgba.rgb = ColorHdrLinearToST2084BT2020(textureRgba.rgb);
+
         //Convert to texture format P010 (YCbCr 4:2:0) (Luma Y)
-        float3 textureRgb = _texture2D.Sample(_samplerStatePoint, input.TexCoord).rgb;
-        return float4(ColorEncodeP010Y(textureRgb), 0.0F, 0.0F, 1.0F);
+        textureRgba = float4(ColorEncodeP010Y(textureRgba.rgb), 0.0F, 0.0F, 1.0F);
     }
-    else
-    {
-        //Return texture colors
-        return _texture2D.Sample(_samplerStatePoint, input.TexCoord);
-    }
+
+    //Return texture colors
+    return float4(textureRgba.rgb, 1.0F);
 }
