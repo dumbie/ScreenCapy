@@ -20,15 +20,14 @@ ScreenCapy allows you to easily capture your screen to an image or video file.
 - Let ScreenCapy automatically launch on Windows startup for easier alltime usage.
 - For more information and help open the "Help" window or tab in the application.
 
-## Known issues
-- Overlays may not always show up when you are in an exclusive fullscreen application.
-- Some content with HDR or DRM protection might not be captured.
-
 ## Requirements
-- Microsoft .NET Core Runtime installed.
+- Microsoft .NET Desktop Runtime installed.
 - Microsoft HEVC Video Extensions installed.
 - Microsoft Visual C++ Redistributable installed.
 - Microsoft Windows 11 64-bit or higher is required.
+
+## Known Issues
+You can find all known issues at https://issues.arnoldvink.com/?p=ScreenCapy
 
 ## Support and bug reporting
 When you are walking into any problems or a bug you can go to my help page at https://help.arnoldvink.com so I can try to help you out and get everything working.
@@ -37,6 +36,9 @@ When you are walking into any problems or a bug you can go to my help page at ht
 If you appreciate my project and want to support me you can make a donation through https://donation.arnoldvink.com
 
 ## Changelog
+v2.6.0.0 (18-December-2026)
+- Added HDR BT2020 video capture support.
+
 v2.5.0.0 (22-September-2025)
 - Changed frame rate setting to slider from 1 to 120 fps.
 
