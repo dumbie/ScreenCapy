@@ -3,15 +3,15 @@
 float4 TextureFilterDownscaleAdaptive(Texture2D _texture2D, SamplerState _samplerState, float2 texCoord, float2 textureSize, float2 textureDdxy, float2 texelSize)
 {
     //Calculate offset
-    float2 scaleRatio = abs(textureDdxy) * textureSize;
-    float2 scaleRadius = clamp((scaleRatio - 1.00F) * 0.60F, 0.00F, 1.25F);
+    float2 scaleRatio = textureDdxy * textureSize;
+    float2 scaleRadius = (scaleRatio - 1.00F) * 0.55F;
     float2 scaleOffset = scaleRadius * texelSize;
 
     //Sample cardinal (Left, Right, Up, Down)
-    float4 left = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, 0.0));
-    float4 right = _texture2D.Sample(_samplerState, texCoord + float2(scaleOffset.x, 0.0));
-    float4 up = _texture2D.Sample(_samplerState, texCoord + float2(0.0, scaleOffset.y));
-    float4 down = _texture2D.Sample(_samplerState, texCoord + float2(0.0, -scaleOffset.y));
+    float4 left = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, 0.00F));
+    float4 right = _texture2D.Sample(_samplerState, texCoord + float2(scaleOffset.x, 0.00F));
+    float4 up = _texture2D.Sample(_samplerState, texCoord + float2(0.00F, scaleOffset.y));
+    float4 down = _texture2D.Sample(_samplerState, texCoord + float2(0.00F, -scaleOffset.y));
 
     //Sample diagonal (Top-Left, Top-Right, Bottom-Left, Bottom-Right)
     float4 topLeft = _texture2D.Sample(_samplerState, texCoord + float2(-scaleOffset.x, scaleOffset.y));
@@ -29,12 +29,12 @@ float4 TextureFilterDownscaleAdaptive(Texture2D _texture2D, SamplerState _sample
 float4 TextureFilterChroma420(Texture2D _texture2D, SamplerState _samplerState, float2 textureCoord, float2 texelSize)
 {
     //Offsets and weights
-    static const int offsets[6] =
+    const int offsets[6] =
     {
         -3, -2, -1, 0, 1, 2
     };
 
-    static const float weights[6] =
+    const float weights[6] =
     {
         1.0 / 50.0,
         8.0 / 50.0,
