@@ -4,13 +4,14 @@ using ScreenCaptureImport;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace ScreenCapture
 {
     public class AppExit
     {
         //Application close prompt
-        public static void Exit_Prompt()
+        public static async Task Exit_Prompt()
         {
             try
             {
@@ -21,14 +22,14 @@ namespace ScreenCapture
                 string messageResult = AVMessageBox.Popup(null, "Do you really want to exit ScreenCapy?", "You will no longer be able to take screenshots using the set shortcuts.", messageAnswers);
                 if (messageResult == "Exit application")
                 {
-                    Exit();
+                    await Exit();
                 }
             }
             catch { }
         }
 
         //Close application
-        public static void Exit()
+        public static async Task Exit()
         {
             try
             {
@@ -47,8 +48,8 @@ namespace ScreenCapture
                 //Stop active video capture
                 try
                 {
-                    CaptureResult captureResult = CaptureScreen.StopCaptureVideoToFile();
-                    Debug.WriteLine("Capture stop result: " + captureResult.Status + " / " + captureResult.ResultCode + " / " + captureResult.Message);
+                    CaptureResult captureResult = await CaptureScreen.StopCaptureVideoToFile();
+                    Debug.WriteLine("Capture video stop result: " + captureResult.Status + " / " + captureResult.ResultCode + " / " + captureResult.Message);
                 }
                 catch { }
 

@@ -113,11 +113,11 @@ namespace ScreenCapture
             catch { }
         }
 
-        public static void NotifyIcon_Exit(object sender, EventArgs args)
+        public static async void NotifyIcon_Exit(object sender, EventArgs args)
         {
             try
             {
-                AppExit.Exit_Prompt();
+                await AppExit.Exit_Prompt();
             }
             catch { }
         }

@@ -37,23 +37,23 @@ namespace ScreenCapture
             catch { }
         }
 
-        private static void NotifyIcon_MouseUp(object sender, MouseEventArgs args)
+        private static async void NotifyIcon_MouseUp(object sender, MouseEventArgs args)
         {
             try
             {
                 if (args.Button == MouseButtons.Middle)
                 {
-                    AppExit.Exit();
+                    await AppExit.Exit();
                 }
             }
             catch { }
         }
 
-        private static void NotifyIcon_Stop(object sender, EventArgs args)
+        private static async void NotifyIcon_Stop(object sender, EventArgs args)
         {
             try
             {
-                AppExit.Exit();
+                await AppExit.Exit();
             }
             catch { }
         }

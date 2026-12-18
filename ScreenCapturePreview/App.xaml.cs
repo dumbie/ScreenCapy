@@ -11,7 +11,7 @@ namespace ScreenCapture
             try
             {
                 //Setup application defaults
-                SetupDefaults(ProcessPriorityClasses.Normal, false);
+                SetupDefaults(ProcessPriorityClasses.Normal, false, false);
             }
             catch { }
         }

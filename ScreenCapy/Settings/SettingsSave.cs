@@ -2,6 +2,7 @@
 using System;
 using System.Diagnostics;
 using static ArnoldVinkCode.AVClasses;
+using static ArnoldVinkCode.AVSettings;
 using static ScreenCapture.AppVariables;
 
 namespace ScreenCapture
@@ -140,7 +141,7 @@ namespace ScreenCapture
                 {
                     try
                     {
-                        AVSettings.StartupShortcutManage(string.Empty, true);
+                        AVSettings.StartupShortcutManage("ScreenCapy", "Launcher.exe", StartupShortcutType.Startup);
                     }
                     catch { }
                 };

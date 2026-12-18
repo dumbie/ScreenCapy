@@ -14,8 +14,8 @@ namespace ScreenCaptureImport
         {
             try
             {
-                byte[] bitmapByteArray = new byte[captureDetails.TotalByteSize];
-                Marshal.Copy(bitmapIntPtr, bitmapByteArray, 0, captureDetails.TotalByteSize);
+                byte[] bitmapByteArray = new byte[captureDetails.MediaTotalByteSize];
+                Marshal.Copy(bitmapIntPtr, bitmapByteArray, 0, captureDetails.MediaTotalByteSize);
                 return bitmapByteArray;
             }
             catch (Exception ex)
@@ -35,7 +35,7 @@ namespace ScreenCaptureImport
                 {
                     bitmapPixelFormat = PixelFormats.Rgba64; //Fix Rgba64Half support missing 
                 }
-                return BitmapSource.Create(captureDetails.OutputWidth, captureDetails.OutputHeight, 96, 96, bitmapPixelFormat, null, bitmapByteArray, captureDetails.WidthByteSize);
+                return BitmapSource.Create(captureDetails.MediaWidth, captureDetails.MediaHeight, 96, 96, bitmapPixelFormat, null, bitmapByteArray, captureDetails.MediaRowByteSize);
             }
             catch (Exception ex)
             {

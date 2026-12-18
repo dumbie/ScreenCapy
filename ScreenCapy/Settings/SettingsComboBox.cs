@@ -48,11 +48,11 @@ namespace ScreenCapture
                     },
                     new ComboBoxItemValue()
                     {
-                        Text = "H265 / HEVC",
+                        Text = "H265 / HEVC (HDR and SDR)",
                     },
                     new ComboBoxItemValue()
                     {
-                        Text = "AV1",
+                        Text = "AV1 (HDR and SDR)",
                     }
                 };
                 combobox_VideoSaveFormat.Items.Clear();
@@ -63,13 +63,13 @@ namespace ScreenCapture
                 {
                     new ComboBoxItemValue()
                     {
-                        Text = "MP3",
-                        Value = "MP3"
+                        Text = "AAC",
+                        Value = "AAC"
                     },
                     new ComboBoxItemValue()
                     {
-                        Text = "AAC",
-                        Value = "AAC"
+                        Text = "MP3",
+                        Value = "MP3"
                     },
                     new ComboBoxItemValue()
                     {

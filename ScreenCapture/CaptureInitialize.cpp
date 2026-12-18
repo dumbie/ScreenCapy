@@ -592,6 +592,7 @@ namespace
 		{
 			//Create shader variables
 			ShaderVariables shaderVariables{};
+			shaderVariables.TextureResizing = vDirectXInstance.TextureResizing;
 			shaderVariables.TextureFormat = vDirectXInstance.TextureFormatOutput;
 			shaderVariables.HDRtoSDR = vCaptureDetails.HDRtoSDR;
 			shaderVariables.HDRPaperWhite = vCaptureSettings.HDRPaperWhite;
@@ -606,16 +607,6 @@ namespace
 			shaderVariables.Gamma = vCaptureSettings.Gamma;
 			shaderVariables.Blur = vCaptureSettings.Blur;
 			shaderVariables.Sharpness = vCaptureSettings.Sharpness;
-
-			//Set texture filter type
-			if (vDirectXInstance.TextureResizing)
-			{
-				shaderVariables.TextureFilter = (int)vCaptureSettings.TextureFilter;
-			}
-			else
-			{
-				shaderVariables.TextureFilter = (int)TextureFilters::Nearest;
-			}
 
 			//Create buffer description
 			D3D11_BUFFER_DESC bufferDescription{};

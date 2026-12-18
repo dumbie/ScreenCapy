@@ -50,6 +50,7 @@ namespace ScreenCapture
 
                 //Screen capture settings
                 CaptureSettings captureSettings = new CaptureSettings();
+                captureSettings.CaptureType = CaptureTypes.Image;
                 captureSettings.MonitorId = CaptureMonitorId;
                 captureSettings.MaxPixelDimension = ScreenshotMaxPixelDimension;
                 captureSettings.SoundEffect = CaptureSoundEffect;

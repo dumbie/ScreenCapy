@@ -33,12 +33,13 @@ namespace ScreenCapture
                 if (!vSettings.Check("ScreenshotMaxPixelDimension")) { vSettings.Set("ScreenshotMaxPixelDimension", "4320"); }
 
                 //Recording
-                if (!vSettings.Check("VideoSaveFormat")) { vSettings.Set("VideoSaveFormat", "0"); }
+                if (!vSettings.Check("VideoSaveFormat")) { vSettings.Set("VideoSaveFormat", "1"); }
                 if (!vSettings.Check("VideoFrameRate")) { vSettings.Set("VideoFrameRate", "60"); }
                 if (!vSettings.Check("VideoRateControl")) { vSettings.Set("VideoRateControl", "0"); }
-                if (!vSettings.Check("VideoBitRate")) { vSettings.Set("VideoBitRate", "35000"); }
+                if (!vSettings.Check("VideoBitRate")) { vSettings.Set("VideoBitRate", "40000"); }
                 if (!vSettings.Check("VideoMaxPixelDimension")) { vSettings.Set("VideoMaxPixelDimension", "1440"); }
-                if (!vSettings.Check("AudioSaveFormat")) { vSettings.Set("AudioSaveFormat", "1"); }
+                if (!vSettings.Check("VideoGopMultiplier")) { vSettings.Set("VideoGopMultiplier", "3.00"); }
+                if (!vSettings.Check("AudioSaveFormat")) { vSettings.Set("AudioSaveFormat", "0"); }
                 if (!vSettings.Check("AudioChannels")) { vSettings.Set("AudioChannels", "2"); }
                 if (!vSettings.Check("AudioBitRate")) { vSettings.Set("AudioBitRate", "192"); }
                 if (!vSettings.Check("AudioBitDepth")) { vSettings.Set("AudioBitDepth", "16"); }

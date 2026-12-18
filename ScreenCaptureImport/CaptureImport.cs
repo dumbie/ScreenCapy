@@ -7,6 +7,7 @@ namespace ScreenCaptureImport
     [SuppressUnmanagedCodeSecurity]
     public class CaptureImport
     {
+        //DllImports
         [DllImport("Resources\\ScreenCapture.dll", CallingConvention = CallingConvention.Cdecl)]
         public static extern CaptureResult CaptureInitialize(CaptureSettings captureSettings, bool forceInitialize);
 
@@ -38,11 +39,9 @@ namespace ScreenCaptureImport
         public static extern bool CaptureVideoIsRecording();
 
         [DllImport("Resources\\ScreenCapture.dll", CallingConvention = CallingConvention.Cdecl)]
-        public static extern void CaptureEventVideoCaptureStopped(CaptureEvent captureEvent);
-
-        [DllImport("Resources\\ScreenCapture.dll", CallingConvention = CallingConvention.Cdecl)]
         public static extern void CaptureEventDeviceChangeDetected(CaptureEvent captureEvent);
 
+        //Delegates
         public delegate void CaptureEvent();
     }
 }

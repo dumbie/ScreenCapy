@@ -27,7 +27,7 @@ namespace ScreenCapture
                 if (CaptureImport.CaptureVideoIsRecording())
                 {
                     Debug.WriteLine("Video capture process is running, stopping video capture.");
-                    AppExit.Exit();
+                    await AppExit.Exit();
                 }
                 else
                 {
@@ -44,7 +44,7 @@ namespace ScreenCapture
             }
         }
 
-        public static CaptureResult StopCaptureVideoToFile()
+        public static async Task<CaptureResult> StopCaptureVideoToFile()
         {
             try
             {
@@ -60,10 +60,22 @@ namespace ScreenCapture
                     {
                         vWindowOverlay.ellipse_Status.Fill = (SolidColorBrush)Application.Current.Resources["ApplicationIgnoredBrush"];
                     });
+                    await Task.Delay(100);
 
                     //Request to stop video capture
                     CaptureResult videoResult = CaptureImport.CaptureVideoStop();
-                    Debug.WriteLine("Capture video stop result: " + videoResult.Status + " / " + videoResult.Message);
+                    //Debug.WriteLine("Capture video stop result: " + videoResult.Status + " / " + videoResult.ResultCode + " / " + videoResult.Message);
+
+                    //Show capture fail overlay window
+                    if (videoResult.Status == CaptureStatus.Failed)
+                    {
+                        AVDispatcherInvoke.DispatcherInvoke(delegate
+                        {
+                            vWindowOverlay.UpdateOverlay(CaptureTypes.Failed, videoResult.Message);
+                        });
+                        await Task.Delay(2500);
+                    }
+
                     return videoResult;
                 }
                 else
@@ -78,26 +90,6 @@ namespace ScreenCapture
             }
         }
 
-        public static void CaptureEventVideoCaptureStopped()
-        {
-            try
-            {
-                Debug.WriteLine("Video capture stopped event triggered, closing application.");
-                AppExit.Exit();
-            }
-            catch { }
-        }
-
-        public static void CaptureEventDeviceChangeDetected()
-        {
-            try
-            {
-                Debug.WriteLine("Device change event triggered, stopping capture and closing application.");
-                AppExit.Exit();
-            }
-            catch { }
-        }
-
         public static CaptureResult StartCaptureVideoToFile()
         {
             try
@@ -109,7 +101,6 @@ namespace ScreenCapture
                 }
 
                 //Register capture events
-                CaptureImport.CaptureEventVideoCaptureStopped(CaptureEventVideoCaptureStopped);
                 CaptureImport.CaptureEventDeviceChangeDetected(CaptureEventDeviceChangeDetected);
 
                 //Capture settings
@@ -118,6 +109,7 @@ namespace ScreenCapture
                 int VideoBitRate = vSettings.Load("VideoBitRate", typeof(int));
                 int VideoFrameRate = vSettings.Load("VideoFrameRate", typeof(int));
                 int VideoMaxPixelDimension = vSettings.Load("VideoMaxPixelDimension", typeof(int));
+                float VideoGopMultiplier = vSettings.Load("VideoGopMultiplier", typeof(float));
 
                 AudioFormats AudioSaveFormat = (AudioFormats)vSettings.Load("AudioSaveFormat", typeof(int));
                 int AudioChannels = vSettings.Load("AudioChannels", typeof(int));
@@ -132,7 +124,7 @@ namespace ScreenCapture
 
                 //Screen capture settings
                 CaptureSettings captureSettings = new CaptureSettings();
-                captureSettings.HDRtoSDR = true;
+                captureSettings.CaptureType = CaptureTypes.Video;
                 captureSettings.MaxPixelDimension = VideoMaxPixelDimension;
                 captureSettings.MonitorId = CaptureMonitorId;
                 captureSettings.SoundEffect = CaptureSoundEffect;
@@ -145,6 +137,7 @@ namespace ScreenCapture
                 mediaSettings.VideoFrameRate = VideoFrameRate;
                 mediaSettings.VideoRateControl = VideoRateControl;
                 mediaSettings.VideoBitRate = VideoBitRate;
+                mediaSettings.VideoGopMultiplier = VideoGopMultiplier;
                 mediaSettings.AudioFormat = AudioSaveFormat;
                 mediaSettings.AudioChannels = AudioChannels;
                 mediaSettings.AudioBitRate = AudioBitRate;

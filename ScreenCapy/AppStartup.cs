@@ -7,7 +7,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using static ArnoldVinkCode.AVProcess;
 using static ArnoldVinkCode.AVUpdate;
-using static ScreenCapture.AppClasses;
 using static ScreenCapture.AppVariables;
 
 namespace ScreenCapture
@@ -24,12 +23,12 @@ namespace ScreenCapture
                 vWindowMain.Settings_Check();
 
                 //Check if capture process is running
-                List<ProcessMulti> screenCaptureProcess = Get_ProcessesMultiByName("ScreenCapy", true);
+                List<AVProcess> screenCaptureProcess = Get_ProcessByName("ScreenCapy", true);
                 bool processRunningTool = screenCaptureProcess.Count(x => string.IsNullOrWhiteSpace(x.Argument)) > 1;
                 bool processRunningVideo = screenCaptureProcess.Count(x => x.Argument.ToLower() == "-video") > 1;
 
                 //Check launch arguments
-                CaptureTypes launchAction = CaptureTypes.None;
+                CaptureTypes launchAction = CaptureTypes.Unknown;
                 if (launchArgs != null && launchArgs.Any())
                 {
                     foreach (string launchArgument in launchArgs)
@@ -84,7 +83,7 @@ namespace ScreenCapture
                     }
 
                     //Close application
-                    AppExit.Exit();
+                    await AppExit.Exit();
                 }
                 else if (launchAction == CaptureTypes.Video)
                 {
@@ -92,7 +91,7 @@ namespace ScreenCapture
                     if (processRunningVideo)
                     {
                         Debug.WriteLine("Application is already running, closing the process");
-                        AppExit.Exit();
+                        await AppExit.Exit();
                         return;
                     }
 
@@ -129,7 +128,7 @@ namespace ScreenCapture
                         vWindowOverlay.Hide();
 
                         //Close application
-                        AppExit.Exit();
+                        await AppExit.Exit();
                     }
                 }
                 else
@@ -138,7 +137,7 @@ namespace ScreenCapture
                     if (processRunningTool)
                     {
                         Debug.WriteLine("Application is already running, closing the process");
-                        AppExit.Exit();
+                        await AppExit.Exit();
                         return;
                     }
 
@@ -146,9 +145,6 @@ namespace ScreenCapture
 
                     //Clean application update files
                     await UpdateCleanup();
-
-                    //Check for available application update
-                    await UpdateCheck("dumbie", "ScreenCapy", true);
 
                     //Application initialize settings
                     vWindowMain.Settings_Load();

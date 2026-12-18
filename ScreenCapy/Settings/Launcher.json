@@ -1,0 +1,8 @@
+{
+  "TaskName": "ScreenCapy",
+  "ApplicationTitle": "ScreenCapy",
+  "LaunchExecutables": [ "ScreenCapy.exe" ],
+  "InstallCertificate": true,
+  "FirewallAllow": false,
+  "UIAccess": true
+}

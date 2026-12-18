@@ -1,12 +1,12 @@
 ﻿using ArnoldVinkCode;
 using ArnoldVinkStyles;
+using ScreenCaptureImport;
 using System;
 using System.Windows;
 using System.Windows.Interop;
 using static ArnoldVinkCode.AVActions;
 using static ArnoldVinkCode.AVInteropDll;
 using static ArnoldVinkCode.AVWindowFunctions;
-using static ScreenCapture.AppClasses;
 using static ScreenCapture.AppVariables;
 
 namespace ScreenCapture
@@ -16,7 +16,7 @@ namespace ScreenCapture
         //Window Variables
         private IntPtr vInteropWindowHandle = IntPtr.Zero;
         private AVHighResTimer vTimerDelay = new AVHighResTimer();
-        private CaptureTypes vCaptureType = CaptureTypes.None;
+        private CaptureTypes vCaptureType = CaptureTypes.Unknown;
         private string vCaptureMessage = string.Empty;
         private int vRecordingTime = 0;
 
@@ -31,9 +31,49 @@ namespace ScreenCapture
         {
             try
             {
+                //Update overlay variables
                 vCaptureType = captureType;
                 vCaptureMessage = captureMessage;
+
+                //Show overlay
                 Show();
+            }
+            catch { }
+        }
+
+        public void UpdateOverlay(CaptureTypes captureType, string captureMessage)
+        {
+            try
+            {
+                //Update overlay variables
+                vCaptureType = captureType;
+                vCaptureMessage = captureMessage;
+
+                //Update overlay capture message
+                textblock_Failed.Text = vCaptureMessage;
+
+                //Update overlay capture type
+                if (vCaptureType == CaptureTypes.Video)
+                {
+                    //Show video overlay
+                    border_Overlay_Image.Visibility = Visibility.Collapsed;
+                    border_Overlay_Video.Visibility = Visibility.Visible;
+                    border_Overlay_Failed.Visibility = Visibility.Collapsed;
+                }
+                else if (vCaptureType == CaptureTypes.Image)
+                {
+                    //Show image overlay
+                    border_Overlay_Image.Visibility = Visibility.Visible;
+                    border_Overlay_Video.Visibility = Visibility.Collapsed;
+                    border_Overlay_Failed.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    //Show failed overlay
+                    border_Overlay_Image.Visibility = Visibility.Collapsed;
+                    border_Overlay_Video.Visibility = Visibility.Collapsed;
+                    border_Overlay_Failed.Visibility = Visibility.Visible;
+                }
             }
             catch { }
         }
@@ -63,37 +103,14 @@ namespace ScreenCapture
                 //Update window position
                 UpdateWindowPosition();
 
-                //Update overlay capture message
-                textblock_Failed.Text = vCaptureMessage;
+                //Start timing update timer
+                vRecordingTime = 0;
+                vTimerDelay.Interval = 1000;
+                vTimerDelay.TickSet = TimerDelay_Tick;
+                vTimerDelay.Start();
 
-                //Update overlay capture type
-                if (vCaptureType == CaptureTypes.Video)
-                {
-                    //Show video overlay
-                    border_Overlay_Image.Visibility = Visibility.Collapsed;
-                    border_Overlay_Video.Visibility = Visibility.Visible;
-                    border_Overlay_Failed.Visibility = Visibility.Collapsed;
-
-                    //Start timing update timer
-                    vRecordingTime = 0;
-                    vTimerDelay.Interval = 1000;
-                    vTimerDelay.TickSet = TimerDelay_Tick;
-                    vTimerDelay.Start();
-                }
-                else if (vCaptureType == CaptureTypes.Image)
-                {
-                    //Show image overlay
-                    border_Overlay_Image.Visibility = Visibility.Visible;
-                    border_Overlay_Video.Visibility = Visibility.Collapsed;
-                    border_Overlay_Failed.Visibility = Visibility.Collapsed;
-                }
-                else
-                {
-                    //Show failed overlay
-                    border_Overlay_Image.Visibility = Visibility.Collapsed;
-                    border_Overlay_Video.Visibility = Visibility.Collapsed;
-                    border_Overlay_Failed.Visibility = Visibility.Visible;
-                }
+                //Update overlay
+                UpdateOverlay(vCaptureType, vCaptureMessage);
             }
             catch { }
         }

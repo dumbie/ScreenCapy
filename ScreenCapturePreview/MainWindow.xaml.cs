@@ -57,7 +57,7 @@ namespace ScreenCapture
                         DrawMouseCursor = true,
                         HDRtoSDR = true,
                         HDRPaperWhite = (float)slider_HDRPaperWhite.Value,
-                        HDRMaximumNits = (float)slider_HDRMaximumNits.Value,
+                        HDRBrightness = (float)slider_HDRBrightness.Value,
                         Saturation = (float)slider_Saturation.Value,
                         RedChannel = (float)slider_RedChannel.Value,
                         GreenChannel = (float)slider_GreenChannel.Value,
@@ -78,12 +78,12 @@ namespace ScreenCapture
                         vCaptureDetails = CaptureImport.CaptureGetDetails();
 
                         //Set capture details string
-                        string captureDetailsString = "Width: " + vCaptureDetails.OutputWidth + " (" + vCaptureDetails.OriginalWidth + ")";
-                        captureDetailsString += "\nHeight: " + vCaptureDetails.OutputHeight + " (" + vCaptureDetails.OriginalHeight + ")";
-                        captureDetailsString += "\nRefreshRate: " + vCaptureDetails.RefreshRate;
-                        captureDetailsString += "\nPixelByteSize: " + vCaptureDetails.PixelByteSize;
-                        captureDetailsString += "\nWidthByteSize: " + vCaptureDetails.WidthByteSize;
-                        captureDetailsString += "\nTotalByteSize: " + vCaptureDetails.TotalByteSize;
+                        string captureDetailsString = "Width: " + vCaptureDetails.MediaWidth + " (" + vCaptureDetails.OriginalWidth + ")";
+                        captureDetailsString += "\nHeight: " + vCaptureDetails.MediaHeight + " (" + vCaptureDetails.OriginalHeight + ")";
+                        captureDetailsString += "\nRefreshRate: " + vCaptureDetails.OriginalRefreshRate;
+                        captureDetailsString += "\nPixelByteSize: " + vCaptureDetails.MediaPixelByteSize;
+                        captureDetailsString += "\nWidthByteSize: " + vCaptureDetails.MediaRowByteSize;
+                        captureDetailsString += "\nTotalByteSize: " + vCaptureDetails.MediaTotalByteSize;
                         captureDetailsString += "\nHDREnabled: " + vCaptureDetails.HDREnabled;
                         captureDetailsString += "\nHDRtoSDR: " + vCaptureDetails.HDRtoSDR;
                         captureDetailsString += "\nSDRWhiteLevel: " + vCaptureDetails.SDRWhiteLevel;
@@ -181,13 +181,13 @@ namespace ScreenCapture
             catch { }
         }
 
-        private void slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        private void UpdateSettings()
         {
             try
             {
                 //Update slider text
                 text_HDRPaperWhite.Text = text_HDRPaperWhite.Tag + " " + slider_HDRPaperWhite.Value.ToString("0.0000");
-                text_HDRMaximumNits.Text = text_HDRMaximumNits.Tag + " " + slider_HDRMaximumNits.Value.ToString("0.0000");
+                text_HDRBrightness.Text = text_HDRBrightness.Tag + " " + slider_HDRBrightness.Value.ToString("0.0000");
                 text_Saturation.Text = text_Saturation.Tag + " " + slider_Saturation.Value.ToString("0.0000");
                 text_RedChannel.Text = text_RedChannel.Tag + " " + slider_RedChannel.Value.ToString("0.0000");
                 text_GreenChannel.Text = text_GreenChannel.Tag + " " + slider_GreenChannel.Value.ToString("0.0000");
@@ -210,7 +210,7 @@ namespace ScreenCapture
                     DrawMouseCursor = true,
                     HDRtoSDR = true,
                     HDRPaperWhite = (float)slider_HDRPaperWhite.Value,
-                    HDRMaximumNits = (float)slider_HDRMaximumNits.Value,
+                    HDRBrightness = (float)slider_HDRBrightness.Value,
                     Saturation = (float)slider_Saturation.Value,
                     RedChannel = (float)slider_RedChannel.Value,
                     GreenChannel = (float)slider_GreenChannel.Value,
@@ -224,6 +224,24 @@ namespace ScreenCapture
 
                 CaptureResult captureResult = CaptureImport.CaptureUpdateSettings(vCaptureSettings);
                 Debug.WriteLine("Capture settings updated: " + captureResult.Status + " / " + captureResult.ResultCode + " / " + captureResult.Message);
+            }
+            catch { }
+        }
+
+        private void combobox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            try
+            {
+                UpdateSettings();
+            }
+            catch { }
+        }
+
+        private void slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            try
+            {
+                UpdateSettings();
             }
             catch { }
         }

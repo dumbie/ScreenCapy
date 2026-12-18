@@ -20,10 +20,10 @@
                 <TextBlock x:Name="textblock_CaptureDetails" Foreground="White" Text="Capture details..."/>
 
                 <TextBlock x:Name="text_HDRPaperWhite" Tag="HDR Paper White:" Foreground="White" Margin="0,5,0,0"/>
-                <Slider x:Name="slider_HDRPaperWhite" Value="80" Minimum="5" Maximum="100" ValueChanged="slider_ValueChanged"/>
+                <Slider x:Name="slider_HDRPaperWhite" Value="90" Minimum="5" Maximum="150" ValueChanged="slider_ValueChanged"/>
 
-                <TextBlock x:Name="text_HDRMaximumNits" Tag="HDR Maximum Nits:" Foreground="White" Margin="0,5,0,0"/>
-                <Slider x:Name="slider_HDRMaximumNits" Value="1000" Minimum="500" Maximum="3000" ValueChanged="slider_ValueChanged"/>
+                <TextBlock x:Name="text_HDRBrightness" Tag="HDR Brightness:" Foreground="White" Margin="0,5,0,0"/>
+                <Slider x:Name="slider_HDRBrightness" Value="2.00" Minimum="0.10" Maximum="4.00" ValueChanged="slider_ValueChanged"/>
 
                 <TextBlock x:Name="text_Saturation" Tag="Saturation:" Foreground="White" Margin="0,5,0,0"/>
                 <Slider x:Name="slider_Saturation" Value="1.00" Minimum="0.00" Maximum="5.00" ValueChanged="slider_ValueChanged"/>
@@ -50,10 +50,10 @@
                 <Slider x:Name="slider_Sharpness" Value="0.00" Minimum="0.00" Maximum="100.00" ValueChanged="slider_ValueChanged"/>
 
                 <TextBlock x:Name="text_Blur" Text="Blur: 0,0000" Tag="Blur:" Foreground="White" Margin="0,5,0,0"/>
-                <Slider x:Name="slider_Blur" Value="0.00" Minimum="0.00" Maximum="200.00" ValueChanged="slider_ValueChanged"/>
+                <Slider x:Name="slider_Blur" Value="0.00" Minimum="0.00" Maximum="100.00" ValueChanged="slider_ValueChanged"/>
 
                 <TextBlock x:Name="text_UpdateRate" Text="Update rate: 40ms" Tag="Update rate:" Foreground="White" Margin="0,5,0,0"/>
-                <Slider x:Name="slider_UpdateRate" Value="40" Minimum="0" Maximum="250" ValueChanged="slider_ValueChanged"/>
+                <Slider x:Name="slider_UpdateRate" Value="40" Minimum="1" Maximum="250" ValueChanged="slider_ValueChanged"/>
 
                 <CheckBox x:Name="checkbox_Topmost" Content="Show window on top" Foreground="White" Margin="0,10,0,0" Click="checkbox_Topmost_Checked"/>
 

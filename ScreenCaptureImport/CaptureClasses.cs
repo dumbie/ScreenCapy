@@ -3,11 +3,20 @@
 namespace ScreenCaptureImport
 {
     //Enumerators
+    public enum CaptureTypes : int
+    {
+        Unknown = 0,
+        Failed = 1,
+        Image = 2,
+        Video = 3
+    }
+
     public enum CaptureStatus : int
     {
-        Success = 0,
-        Failed = 1,
-        Busy = 2
+        Unknown = 0,
+        Success = 1,
+        Failed = 2,
+        Busy = 3
     }
 
     public enum ImageFormats : int
@@ -35,8 +44,8 @@ namespace ScreenCaptureImport
 
     public enum AudioFormats : int
     {
-        MP3 = 0,
-        AAC = 1,
+        AAC = 0,
+        MP3 = 1,
         FLAC = 2
     }
 
@@ -51,21 +60,23 @@ namespace ScreenCaptureImport
         public int AudioSampleRate { get; set; } = 48000;
         public VideoFormats VideoFormat { get; set; } = VideoFormats.H264;
         public VideoRateControls VideoRateControl { get; set; } = VideoRateControls.VBR;
-        public int VideoBitRate { get; set; } = 35000;
+        public int VideoBitRate { get; set; } = 40000;
         public int VideoFrameRate { get; set; } = 60;
+        public float VideoGopMultiplier { get; set; } = 3.00F;
     };
 
     public struct CaptureSettings
     {
         public CaptureSettings() { }
+        public CaptureTypes CaptureType { get; set; } = CaptureTypes.Image;
         public int MonitorId { get; set; } = 0;
         public int MaxPixelDimension { get; set; } = 0;
         public bool SoundEffect { get; set; } = true;
         public bool DrawBorder { get; set; } = false;
         public bool DrawMouseCursor { get; set; } = true;
         public bool HDRtoSDR { get; set; } = false;
-        public float HDRPaperWhite { get; set; } = 80.0F;
-        public float HDRMaximumNits { get; set; } = 1000.0F;
+        public float HDRPaperWhite { get; set; } = 90.0F;
+        public float HDRBrightness { get; set; } = 2.0F;
         public float Saturation { get; set; } = 1.0F;
         public float RedChannel { get; set; } = 1.0F;
         public float GreenChannel { get; set; } = 1.0F;
@@ -81,22 +92,24 @@ namespace ScreenCaptureImport
     {
         public int OriginalWidth { get; set; }
         public int OriginalHeight { get; set; }
-        public int OutputWidth { get; set; }
-        public int OutputHeight { get; set; }
-        public int RefreshRate { get; set; }
+        public int OriginalRefreshRate { get; set; }
+        public int MediaWidth { get; set; }
+        public int MediaHeight { get; set; }
+        public int MediaRowCount { get; set; }
+        public int MediaRowByteSize { get; set; }
+        public int MediaPixelByteSize { get; set; }
+        public int MediaTotalByteSize { get; set; }
         public bool HDREnabled { get; set; }
         public bool HDRtoSDR { get; set; }
         public float SDRWhiteLevel { get; set; }
-        public int PixelByteSize { get; set; }
-        public int WidthByteSize { get; set; }
-        public int TotalByteSize { get; set; }
     }
 
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     public struct CaptureResult
     {
-        public CaptureStatus Status { get; set; }
-        public int ResultCode { get; set; }
-        [field: MarshalAs(UnmanagedType.BStr)]
-        public string Message { get; set; }
+        public CaptureStatus Status;
+        public int ResultCode;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 1024)]
+        public string Message;
     }
 }

@@ -50,12 +50,6 @@ namespace
 		FLAC = 2
 	};
 
-	enum class TextureFilters
-	{
-		Nearest = 0,
-		Bilinear = 1
-	};
-
 	//Structures
 	struct MediaSettings
 	{
@@ -91,7 +85,6 @@ namespace
 		FLOAT Gamma = 1.0F;
 		FLOAT Blur = 0.0F;
 		FLOAT Sharpness = 0.0F;
-		TextureFilters TextureFilter = TextureFilters::Bilinear;
 	};
 
 	struct CaptureDetails
@@ -112,7 +105,7 @@ namespace
 
 	struct ShaderVariables
 	{
-		int TextureFilter;
+		BOOL TextureResizing;
 		int TextureFormat;
 		BOOL HDRtoSDR;
 		FLOAT HDRPaperWhite;
